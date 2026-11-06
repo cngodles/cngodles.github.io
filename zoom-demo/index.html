@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
+  <title>Zoom Lab</title>
+  <meta name="description" content="A test bench for iOS double-tap and pinch zoom inside an embedded interactive widget.">
+  <script>
+    // Version stamp for this HTML file. demo.css and demo.js carry their own; the
+    // "Am I running the right files?" section compares all three.
+    window.PAGE_VERSION = '2026-11-06.1';
+    // The viewport meta must be set before first layout to behave like a theme's own tag,
+    // so the ?meta= setting is applied here rather than in demo.js.
+    (function () {
+      var m = new URLSearchParams(location.search).get('meta');
+      var base = 'width=device-width, initial-scale=1';
+      var map = { max1: base + ', maximum-scale=1', noscale: base + ', maximum-scale=1, user-scalable=no' };
+      if (map[m]) document.getElementById('vp').content = map[m];
+    })();
+  </script>
+  <link rel="stylesheet" href="demo.css?v=2026-11-06.1">
+</head>
+<body>
+  <button type="button" id="zoomPill" class="zoom-pill" title="Tap to try resetting zoom">zoom 1.00×</button>
+
+  <header class="site-header">
+    <div class="wrap">
+      <strong>Zoom Lab</strong>
+      <span>iOS double-tap &amp; pinch zoom test bench</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Stopping page zoom inside an interactive widget</h1>
+      <p>
+        The box below stands in for an embedded, app-like experience: a 3D view (here, a cube),
+        a browse drawer, product cards with <kbd>+</kbd> buttons, and a details sheet. It sits
+        inside an ordinary page, the way a widget sits inside a store theme. The goal is that
+        fast taps, double-taps and pinches act on the widget and never zoom the page.
+      </p>
+      <p>
+        Every technique for preventing zoom is a switch in the <a href="#lab">Lab settings</a>.
+        Pick a combination, run the <a href="#tests">tests</a> on a real phone, and the page
+        records what happened. The <kbd>zoom</kbd> badge in the top-left corner shows the live
+        page zoom level (<code>visualViewport.scale</code>). Anything over 1.00× means the page zoomed.
+      </p>
+      <p class="note" id="deviceNote" hidden>
+        You're on a mouse/trackpad device. The tests need a touchscreen (open this page on an iPhone),
+        but the touch-action inspector and the version check work here too.
+      </p>
+    </section>
+
+    <!-- ============ The widget ============ -->
+    <section id="pg-root" class="pg ta-panxy-btn" aria-label="Demo widget">
+      <div class="pg-top">
+        <div class="pg-title plain-text">
+          <span class="eyebrow">Your stack</span>
+          <strong id="stackCount">0 items</strong>
+        </div>
+        <div class="pg-actions">
+          <button type="button" class="pill-btn" id="shareBtn">Share</button>
+          <button type="button" class="pill-btn dark" id="bagBtn">Bag <span id="bagCount">0</span></button>
+        </div>
+      </div>
+
+      <div class="pg-stage">
+        <canvas class="scene" id="scene" role="img" aria-label="A cube. Drag sideways to rotate, pinch to resize."></canvas>
+        <div class="scene-controls">
+          <button type="button" class="icon-btn" id="zoomIn" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="zoomOut" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="resetView" aria-label="Reset view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+          </button>
+        </div>
+        <p class="stage-hint plain-text">Drag sideways to rotate · pinch the cube to resize it</p>
+      </div>
+
+      <div class="drawer" id="browse" data-state="peek">
+        <div class="drag-handle" id="browseHandle" role="button" tabindex="0" aria-label="Expand browse panel" aria-expanded="false"><span></span></div>
+        <div class="drawer-head">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab="bracelets">Bracelets</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="stacks">Stacks</button>
+          </div>
+          <input id="search" type="search" placeholder="Search" aria-label="Search items" autocomplete="off">
+        </div>
+        <p class="drawer-label plain-text">Tap a card for details, or <kbd>+</kbd> to add it to your stack.</p>
+        <div class="card-grid" id="cards"></div>
+      </div>
+
+      <aside class="sheet" id="details" aria-label="Item details" hidden>
+        <div class="sheet-head">
+          <div>
+            <span class="eyebrow" id="dFinish"></span>
+            <h2 id="dName"></h2>
+          </div>
+          <button type="button" class="icon-btn small" id="dClose" aria-label="Close details">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <div class="swatch big" id="dSwatch"></div>
+          <p class="plain-text description" id="dDesc"></p>
+          <fieldset class="sizes">
+            <legend>Size</legend>
+            <label><input type="radio" name="size" value="S"> S</label>
+            <label><input type="radio" name="size" value="M" checked> M</label>
+            <label><input type="radio" name="size" value="L"> L</label>
+          </fieldset>
+          <div class="stepper" aria-label="Quantity">
+            <button type="button" class="icon-btn small" id="qMinus" aria-label="Decrease quantity">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <output id="qty">1</output>
+            <button type="button" class="icon-btn small" id="qPlus" aria-label="Increase quantity">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <button type="button" class="primary-btn" id="addToBag">Add to bag · <span id="dPrice"></span></button>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ Lab settings ============ -->
+    <section id="lab" class="panel">
+      <h2>Lab settings</h2>
+      <p>
+        Settings apply to the widget right away and are saved in the URL. Reloading keeps them, so you
+        can share a link to a specific setup. Start from a preset, then switch one thing at a time.
+      </p>
+      <div class="presets">
+        <button type="button" data-preset="none">No protection</button>
+        <button type="button" data-preset="current">Current approach</button>
+        <button type="button" data-preset="proposed">Proposed fix</button>
+        <button type="button" data-preset="cssonly">CSS only</button>
+      </div>
+      <p class="config" id="configSummary"></p>
+
+      <fieldset>
+        <legend>1 · CSS <code>touch-action</code> on the widget</legend>
+        <label><input type="radio" name="ta" value="auto" data-setting="ta">
+          <span><b>auto</b> (browser default) — nothing set. Pinch and double-tap both zoom the page.</span></label>
+        <label><input type="radio" name="ta" value="panxy" data-setting="ta">
+          <span><b>pan-x pan-y</b> on every element — scrolling only. By the spec this rules out pinch <em>and</em> double-tap zoom.</span></label>
+        <label><input type="radio" name="ta" value="panxy-btn" data-setting="ta">
+          <span><b>pan-x pan-y</b> everywhere, plus <b>manipulation</b> on buttons, links and labels — the current approach.
+          Use the inspector below to see what the buttons actually end up with.</span></label>
+        <label><input type="radio" name="ta" value="manip" data-setting="ta">
+          <span><b>manipulation</b> on every element — allows panning and pinch, but not double-tap zoom. This is the value iOS Safari is known to honor for double-tap.</span></label>
+        <label><input type="radio" name="ta" value="none" data-setting="ta">
+          <span><b>none</b> on every element — no browser gestures at all. You can't scroll the page by dragging the widget. For comparison only.</span></label>
+        <p class="hint">In every mode the canvas keeps <code>pan-y</code> and the drawer handle keeps <code>none</code>, as in the real app.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>2 · JavaScript guards</legend>
+        <label><input type="checkbox" data-setting="dtjs">
+          <span><b>Cancel the second tap.</b> When two taps land within 500 ms, call <code>preventDefault()</code> on the second
+          <code>touchend</code> so Safari never treats it as a double-tap, then send a <code>click</code> in its place.</span></label>
+        <label><input type="checkbox" data-setting="gesture">
+          <span><b>Cancel <code>gesturestart</code>/<code>gesturechange</code>.</b> These are Safari-only pinch events; cancelling them stops a pinch zooming the page.</span></label>
+        <label><input type="checkbox" data-setting="svgpe">
+          <span><b>Icons ignore touches</b> (<code>svg { pointer-events: none }</code> inside buttons). The button, not its icon, becomes
+          the element the finger hits. An experiment: it only matters if the button and its icon end up with different <code>touch-action</code>.</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>3 · Undo zoom after the fact</legend>
+        <label><input type="checkbox" data-setting="unzoomResize">
+          <span><b>Reset after a zoom.</b> When <code>visualViewport</code> resizes, add <code>maximum-scale=1</code>
+          to the viewport tag for 300 ms, then put the original back.</span></label>
+        <label><input type="checkbox" data-setting="unzoomLoad">
+          <span><b>Reset on page load.</b> The same trick, run at startup, on <code>load</code> and on <code>pageshow</code> from the back/forward cache.
+          Aimed at Safari bringing back the old zoom level after a reload.</span></label>
+        <p class="hint">Each attempt is logged with the zoom before and after, so the log shows whether it worked on your phone.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>4 · Page-level settings</legend>
+        <label><input type="radio" name="meta" value="default" data-setting="meta">
+          <span>Viewport tag: <code>width=device-width, initial-scale=1</code> (a typical theme)</span></label>
+        <label><input type="radio" name="meta" value="max1" data-setting="meta">
+          <span>… plus <code>maximum-scale=1</code></span></label>
+        <label><input type="radio" name="meta" value="noscale" data-setting="meta">
+          <span>… plus <code>maximum-scale=1, user-scalable=no</code></span></label>
+        <label><input type="checkbox" data-setting="input16">
+          <span><b>16px text in fields.</b> iOS zooms into any focused field whose text is under 16px. Off, the search field is 14px.</span></label>
+        <p class="hint">On a store, the viewport tag belongs to the theme, so a widget usually can't change it. The page reloads to apply this setting the way a theme would.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Touch-action inspector</legend>
+        <label><input type="checkbox" id="inspectToggle">
+          <span>While on, tapping anything in the widget shows its <code>touch-action</code> and its ancestors' values instead of
+          acting on it, plus the <em>effective</em> result: what's allowed after combining them all.</span></label>
+        <div class="inspect-out" id="inspectOut">Turn on the inspector, then tap a button in the widget.</div>
+      </fieldset>
+
+      <h3>Event log</h3>
+      <pre class="log" id="log"></pre>
+    </section>
+
+    <!-- ============ Tests ============ -->
+    <section id="tests" class="panel">
+      <h2>Tests</h2>
+      <p>
+        Each test records the page zoom while you do something, then says pass or fail. The result
+        includes the settings it ran with, so run the same test under two presets to compare them.
+        Use <b>Copy results</b> at the bottom to paste them into a ticket.
+      </p>
+
+      <article class="test" id="t1">
+        <h3>Test 1 · Double-tap a button</h3>
+        <p><b>What it checks:</b> whether a quick double-tap on a button zooms the page, and whether
+        <em>both</em> taps still count. This is the reported bug: a quick second tap on a card's <kbd>+</kbd> zooms in.</p>
+        <p><b>Do:</b> tap Run, then double-tap any <kbd>+</kbd> button quickly: the scene zoom, a card's <kbd>+</kbd>, or the quantity <kbd>+</kbd> in a details sheet.</p>
+        <p><b>Pass:</b> zoom stays at 1.00× and the number of clicks equals the number of taps. Without protection, Safari usually
+        uses the second tap to zoom, so it records 2 taps and 1 click.</p>
+        <p><b>Why both numbers matter:</b> some fixes stop the zoom by throwing away the second tap. Users then find a
+        <kbd>+</kbd> that "only counts once". The click count catches that.</p>
+        <button type="button" class="run" data-run="t1">Run</button>
+        <div class="test-out"></div>
+      </article>
+
+      <article class="test" id="t2">
+        <h3>Test 2 · Double-tap plain text</h3>
+        <p><b>What it checks:</b> double-tap on something that <em>isn't</em> a button: the "Your stack" title, the drawer's hint text,
+        or the description in a details sheet. A fix that only targets buttons leaves these exposed. People rarely mean to
+        double-tap text, but they do it by accident while tapping fast near a button.</p>
+        <p><b>Do:</b> tap Run, then double-tap any of those pieces of text.</p>
+        <p><b>Pass:</b> zoom stays at 1.00×.</p>
+        <button type="button" class="run" data-run="t2">Run</button>
+        <div class="test-out"></div>
+      </article>
+
+      <article class="test" id="t3">
+        <h3>Test 3 · Pinch the page vs. pinch the cube</h3>
+        <p><b>What it checks:</b> a pinch should resize the cube, never the page. The cube reads its own pinch from pointer events,
+        so blocking the page's pinch must not break the cube's.</p>
+        <p><b>Do:</b> tap Run, pinch outward on the browse drawer, then pinch outward on the cube.</p>
+        <p><b>Pass:</b> zoom stays at 1.00×. The result also shows whether the cube's size changed. If it didn't, the fix is too aggressive.</p>
+        <button type="button" class="run" data-run="t3">Run</button>
+        <div class="test-out"></div>
+      </article>
+
+      <article class="test" id="t4">
+        <h3>Test 4 · Zoom survives a reload</h3>
+        <p><b>What it checks:</b> if the page does get zoomed, Safari brings back the same zoom level after a refresh, and
+        nothing in the page tries to fix it. This test measures the zoom when the script starts, at the <code>load</code> event, and
+        1.5 seconds later. Run it with <b>Reset on page load</b> off, then on.</p>
+        <p><b>Do:</b> tap Run. Zoom the page in (if your settings block that, pick <b>No protection</b> first; settings survive the reload,
+        but turn <b>Reset on page load</b> back on afterwards if you're testing it). Then tap <b>Reload now</b>.</p>
+        <p><b>Pass:</b> zoom is 1.00× 1.5 seconds after the reload.</p>
+        <button type="button" class="run" data-run="t4">Run</button>
+        <div class="test-out"></div>
+      </article>
+
+      <article class="test" id="t5">
+        <h3>Test 5 · Focusing a small text field</h3>
+        <p><b>What it checks:</b> iOS zooms in on any focused text field whose text is under 16px, and often stays zoomed after the keyboard closes.
+        <code>touch-action</code> has no effect on this. The fixes are 16px text or a <code>maximum-scale=1</code> viewport tag.</p>
+        <p><b>Do:</b> tap Run, tap the Search field in the drawer, type a letter, then tap outside to close the keyboard.</p>
+        <p><b>Pass:</b> zoom stays at 1.00× throughout.</p>
+        <button type="button" class="run" data-run="t5">Run</button>
+        <div class="test-out"></div>
+      </article>
+
+      <article class="test" id="t6">
+        <h3>Test 6 · Can the page reset an existing zoom?</h3>
+        <p><b>What it checks:</b> the backup plan. Adding <code>maximum-scale=1</code> to the viewport tag for a moment, then removing it,
+        is a popular way to zoom back out. Safari has ignored <code>maximum-scale</code> for pinches since iOS 10, so whether
+        this still works varies by iOS version and browser. This test measures it directly.</p>
+        <p><b>Do:</b> zoom the page in first (use <b>No protection</b> if needed), then tap Run. You can also tap the <kbd>zoom</kbd> badge at any time.</p>
+        <p><b>Pass:</b> zoom returns to 1.00×. If it fails, the reset can't be relied on, and the zoom has to be prevented instead.</p>
+        <button type="button" class="run" data-run="t6">Run</button>
+        <div class="test-out"></div>
+      </article>
+
+      <h3>Results</h3>
+      <div class="table-wrap">
+        <table class="results">
+          <thead><tr><th>Time</th><th>Test</th><th>Result</th><th>Details</th><th>Settings</th></tr></thead>
+          <tbody id="results"><tr class="empty"><td colspan="5">No results yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button type="button" id="copyResults">Copy results</button>
+        <button type="button" id="clearResults">Clear</button>
+      </div>
+    </section>
+
+    <!-- ============ Reference ============ -->
+    <section id="options" class="panel prose">
+      <h2>Your options, side by side</h2>
+      <p>
+        There's no single switch for this. Pinch zoom, double-tap zoom and focus zoom are three different behaviors,
+        and iOS Safari handles each one differently from Android Chrome. Treat this table as a starting point and use
+        the tests above to confirm each row on the phones you support.
+      </p>
+      <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Technique</th><th>Pinch</th><th>Double-tap</th><th>Focus zoom</th><th>Cost / catch</th></tr></thead>
+          <tbody>
+            <tr><td><code>touch-action: manipulation</code></td><td>Allowed</td><td>Blocked</td><td>—</td>
+              <td>The standard answer for double-tap, in both Safari and Chrome. Doesn't stop a pinch, so pair it with something that does.</td></tr>
+            <tr><td><code>touch-action: pan-x pan-y</code></td><td>Blocked</td><td>Blocked by the spec; check Safari with Test 1</td><td>—</td>
+              <td>Values combine with every ancestor's, so whatever a parent rules out, a child can't add back. A button set to <code>manipulation</code> inside a <code>pan-x pan-y</code> parent still ends up as <code>pan-x pan-y</code>.</td></tr>
+            <tr><td><code>touch-action: none</code></td><td>Blocked</td><td>Blocked</td><td>—</td>
+              <td>Also blocks scrolling. Use it only on drag handles and canvases that handle every gesture themselves.</td></tr>
+            <tr><td>Cancel <code>gesturestart</code></td><td>Blocked (Safari)</td><td>No effect</td><td>—</td>
+              <td>A Safari-only event. Cheap and well-proven for pinch. Your own pinch code keeps working if it reads pointer events.</td></tr>
+            <tr><td>Cancel the 2nd <code>touchend</code></td><td>No effect</td><td>Blocked</td><td>—</td>
+              <td>Works when CSS doesn't, but cancelling the event also cancels its click. You have to send a click yourself, or the second tap is lost (Test 1).</td></tr>
+            <tr><td>Viewport <code>user-scalable=no</code> / <code>maximum-scale=1</code></td><td>Chrome: blocked. Safari: ignored</td><td>Safari: unreliable</td><td>Blocked</td>
+              <td>Affects the whole page and is owned by the theme. It's also an accessibility problem: people with low vision rely on zoom.</td></tr>
+            <tr><td>Text fields at 16px or larger</td><td>—</td><td>—</td><td>Blocked</td>
+              <td>The clean fix for focus zoom. No side effects.</td></tr>
+            <tr><td>Reset zoom by changing the viewport tag</td><td colspan="2">After the fact; often ignored by Safari</td><td>Usually works</td>
+              <td>A backup, not a fix. Test 6 tells you whether it works on a given phone.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Where to start</h3>
+      <ol>
+        <li><code>touch-action: manipulation</code> on the widget and everything inside it (handles and canvases keep their own values).</li>
+        <li>Cancel <code>gesturestart</code>/<code>gesturechange</code> on the widget to stop pinch zoom in Safari.</li>
+        <li>16px text in fields on touch screens.</li>
+        <li>Keep the second-tap guard only if Test 1 still fails with steps 1–3. If you keep it, keep the click replay.</li>
+        <li>Treat zoom resets as a backup for the cases above that slip through.</li>
+      </ol>
+      <h3>Things that can skew results</h3>
+      <ul>
+        <li><b>In-app browsers</b> (Instagram, Gmail, Facebook) use the same engine as Safari but may treat viewport limits differently. Test the ones your traffic comes from.</li>
+        <li><b>iOS Settings → Accessibility → Zoom</b> is separate: it zooms the whole screen, not the page, and the zoom badge won't see it.</li>
+        <li><b>Chrome on iPhone</b> uses Safari's engine (WebKit), so it behaves like Safari here, not like Android Chrome.</li>
+      </ul>
+    </section>
+
+    <!-- ============ Cache ============ -->
+    <section id="cache" class="panel prose">
+      <h2>Am I running the right files?</h2>
+      <p>
+        Before deciding a fix doesn't work, confirm the phone actually loaded it. This page uses the same setup most
+        platforms use, Shopify's <code>asset_url</code> included. The HTML links to its CSS and JS with a version in the URL
+        (<code>demo.css?v=…</code>), so a new version means a new URL, and the browser can't serve an old cached copy for it. The one file
+        that can be stale is the HTML itself, and fresh HTML brings fresh CSS and JS with it.
+      </p>
+      <div class="versions" id="versions"></div>
+      <p>
+        <a id="bustLink" href="#">Load a guaranteed-fresh copy</a>. This adds a throwaway query string, so the HTML URL has never been
+        cached anywhere (GitHub Pages caches pages for about 10 minutes).
+      </p>
+      <h3>On an iPhone</h3>
+      <ul>
+        <li><b>Quickest:</b> open the page in a Private tab, which starts with an empty cache.</li>
+        <li><b>One site:</b> Settings → Apps → Safari → Advanced → Website Data → find the site → Delete.</li>
+        <li><b>Everything:</b> Settings → Apps → Safari → Clear History and Website Data. On iOS 17 and earlier it's Settings → Safari.</li>
+        <li><b>Chrome on iPhone</b> has its own cache: Chrome → Settings → Privacy and Security → Delete Browsing Data.</li>
+      </ul>
+      <h3>Give your own build a version stamp</h3>
+      <p>
+        Without a Mac you can't open Safari's developer tools for an iPhone, so the version needs to be visible somewhere you can check.
+        Two ways to do that, from easiest:
+      </p>
+      <ol>
+        <li>Log it: <code>console.log('build', BUILD_SHA)</code>. Check it from a desktop browser, which loads the same versioned asset URLs as the phone.</li>
+        <li>Show it on screen behind a flag, e.g. <code>?debug=1</code>, the way this page shows its versions above.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">Zoom Lab · page v<span id="footVer"></span></footer>
+
+  <script src="demo.js?v=2026-11-06.1"></script>
+</body>
+</html>
