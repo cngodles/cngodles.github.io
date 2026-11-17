@@ -2,12 +2,29 @@
 <html lang="en-US">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clint on Git</title>
-  <meta name="description" content="">
-  <meta name="keywords" content="">
-  <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="icon" href="/favicon.ico">
+  <meta name="description" content="Clint Godlesky's developer homepage: small experimental web projects, space and science visualizations, paleontology tools, and art.">
+  <link rel="canonical" href="https://cngodles.github.io/">
+  <meta name="theme-color" content="#f29a16">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Clint on Git">
+  <meta property="og:title" content="Clint on Git">
+  <meta property="og:description" content="Clint Godlesky's developer homepage: small experimental web projects, space and science visualizations, paleontology tools, and art.">
+  <meta property="og:url" content="https://cngodles.github.io/">
+  <meta property="og:image" content="https://cngodles.github.io/images/castform-800.webp">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:image:alt" content="Castform vector illustration">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" as="image" type="image/webp" href="images/castform-400.webp"
+        imagesrcset="images/castform-400.webp 400w, images/castform-800.webp 800w, images/castform-1200.webp 1200w"
+        imagesizes="(max-width: 480px) 320px, 400px">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Patua+One&display=swap" rel="stylesheet">
@@ -129,116 +146,111 @@
   </style>
 </head>
 <body>
-  <div id="siteframe">
-    <div id="wrapper">
-      <header><h1>Clint / cngodles</h1></header>
-      <main>
-        <div class="inner">
-          <div class="centered">
-            <figure class="hero">
-              <a href="castform.png" target="_blank" rel="noopener noreferrer">
-                <img src="castform-min.png"
-                     width="400" height="600" alt="Castform" fetchpriority="high" decoding="async">
-              </a>
-              <figcaption>
-                Digital vector hand-redrawn via trace, original by <a href="https://nara-lalana.com/" target="_blank" rel="noopener noreferrer">Narano</a> (ならの)
-              </figcaption>
-            </figure>
-          </div>
-          <h2 class="section-title">Recent Projects</h2>
-          <p>These are small personal experimental development projects.</p>
-          <div class="shareable">
-            <h3>Pokemon Gym Leader Challenge</h3>
-            <p>Event auxillary scorekeeping.</p>
-            <ul>
-              <li>Season, Event, and Player tracking.</li>
-              <li>Public-facing scoreboard for player review.</li>
-              <li>Simple administration panels and login system.</li>
-            </ul>
-            <p>Private URL</p><br>
-          </div>
-          <div class="shareable">
-            <h3>Fossils of Parks Township - Catalog</h3>
-            <p>An interactive specimen catalog. It uses several things to speed up loading and consumption. Lazy-loaded photos, browser history objects, and local data storage all help achieve quick initial and return visit loading.</p>
-            <ul>
-              <li>Interactive search filtering. Parses data in the browser.</li>
-              <li>Return links for searches, modal pages, and specimen pages.</li>
-              <li>Local storage with versioning for the data set. There's no need to fetch it again if it's not updated.</li>
-              <li>Custom PHP thumbnailing creates optimized thumbnails and large-sized specimen photos</li>
-            </ul>
-            <a href="https://fossil.15656.com/catalog/">View the Fossil Catalog</a><br>
-          </div>
-          <div class="shareable">
-            <h3>Temporal Range Chart Generator</h3>
-            <p>This tool creates temporal range charts within geologic time. The result is drawn using canvas.</p>
-            <ul>
-              <li>Ability to add a creature and show its place on the timeline</li>
-              <li>Timeline is generated using the canvas element.</li>
-              <li>Future upgrades include multiple creatures and saved data using local storage.</li>
-            </ul>
-            <a href="/temporal-range/">Create a Temporal Range</a><br>
-          </div>
-          <div class="shareable">
-            <h3>Pitt PokeResearch</h3>
-            <p>Online shiny/lucky Pokémon list and React Native App. It also provides market pricing for Pokémon TCG packs and particular chase cards.</p>
-            <ul>
-              <li>Data Linked to Google Accounts</li>
-              <li>Lucky/Shiny Personal List</li>
-              <li>English Pokémon TCG Unopened Packs, Booster Boxes, and Elite Trainer Box Prices</li>
-              <li>English Pokémon TCG Chase Card Prices</li>
-              <li>Japanese Pokémon TCG Unopened Packs and Booster Boxes prices</li>
-              <li>Native Mapping App has been retired</li>
-            </ul>
-            <a href="https://www.pittpokeresearch.com/">pittpokeresearch.com</a><br>
-          </div>
-          <div class="shareable">
-            <h3>Orbits</h3>
-            <p>An exploration of CSS animation and JS using scaled orbit speeds and planet sizes.</p>
-            <p>Current working scales are:</p>
-            <ul>
-              <li>Orbit Speed: 20 seconds per 1 earth year.</li>
-              <li>Sun Size: 80,000KM per pixel.</li>
-              <li>Planet Size: 1,000KM per pixel.</li>
-              <li>Orbit Size: 300,000KM per pixel.</li>
-            </ul>
-            <a href="/orbits/index.html">Launch Orbit</a>
-          </div>
-          <div class="shareable">
-            <h3>The Speed of Light</h3>
-            <p>A real-time scaled demonstration of the speed of light. Watch as a beam of light travels across the solar system.</p>
-            <a href="/lightspeed/">Launch Lightspeed</a>
-          </div>
-          <div class="shareable">
-            <h3>Planets</h3>
-            <p>A relative size conversion tool. Measures one object and converts it for the rest. For example, if the Sun were set to 1000cm, the Earth would be 9.16cm, and the orbit of Earth around the sun would be 214942.53cm if building a scale model.</p>
-            <a href="/planets/index.html">Make a scale model</a>
-          </div>
-          <div class="shareable">
-            <h3>Time Dilation</h3>
-            <p>Calculator for showing time dilation. Enter a length of time and a percent speed of light
-            to get a relative time passage number.</p>
-            <a href="/time-dilation/index.html">Travel to the future</a>
-          </div>
-          <div class="shareable">
-            <h3>Websites To Visit</h3>
-            <ul>
-              <li><a href="https://www.taniarascia.com/" rel="nofollow">Tania Rascia</a></li>
-              <li><a href="https://thadbloom.com/" rel="nofollow">Thad Bloom</a></li>
-              <li><a href="https://tvondavi.github.io/" rel="nofollow">Thomas Şerban von Davier</a></li>
-            </ul>
-            <p>All of these are respected people who have great content and are very approachable.</p>
-          </div>
-        </div>
-      </main>
-      <footer>
-        <div class="inner">
-          © 2026 Clinton N. Godlesky | 
-          <a href="https://fossil.15656.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Paleontology Writing</a></div>
-      </footer>
+  <header><h1>Clint / cngodles</h1></header>
+  <main>
+    <div class="inner">
+      <div class="centered">
+        <figure class="hero">
+          <a href="images/castform-2000.webp" target="_blank" rel="noopener noreferrer">
+            <img src="images/castform-400.webp"
+                 srcset="images/castform-400.webp 400w, images/castform-800.webp 800w, images/castform-1200.webp 1200w"
+                 sizes="(max-width: 480px) 320px, 400px"
+                 width="400" height="600" alt="Castform vector illustration" fetchpriority="high" decoding="async">
+          </a>
+          <figcaption>
+            Digital vector hand-redrawn via trace, original by <a href="https://nara-lalana.com/" target="_blank" rel="noopener noreferrer">Narano</a> (ならの)
+          </figcaption>
+        </figure>
+      </div>
+      <h2 class="section-title">Recent Projects</h2>
+      <p>These are small personal experimental development projects.</p>
+      <div class="shareable">
+        <h3>Pokemon Gym Leader Challenge</h3>
+        <p>Event auxiliary scorekeeping.</p>
+        <ul>
+          <li>Season, Event, and Player tracking.</li>
+          <li>Public-facing scoreboard for player review.</li>
+          <li>Simple administration panels and login system.</li>
+        </ul>
+        <p><em>Private &mdash; not publicly available.</em></p>
+      </div>
+      <div class="shareable">
+        <h3>Fossils of Parks Township - Catalog</h3>
+        <p>An interactive specimen catalog. It uses several things to speed up loading and consumption. Lazy-loaded photos, browser history objects, and local data storage all help achieve quick initial and return visit loading.</p>
+        <ul>
+          <li>Interactive search filtering. Parses data in the browser.</li>
+          <li>Return links for searches, modal pages, and specimen pages.</li>
+          <li>Local storage with versioning for the data set. There's no need to fetch it again if it's not updated.</li>
+          <li>Custom PHP thumbnailing creates optimized thumbnails and large-sized specimen photos</li>
+        </ul>
+        <a href="https://fossil.15656.com/catalog/">View the Fossil Catalog</a>
+      </div>
+      <div class="shareable">
+        <h3>Temporal Range Chart Generator</h3>
+        <p>This tool creates temporal range charts within geologic time. The result is drawn using canvas.</p>
+        <ul>
+          <li>Ability to add a creature and show its place on the timeline</li>
+          <li>Timeline is generated using the canvas element.</li>
+          <li>Future upgrades include multiple creatures and saved data using local storage.</li>
+        </ul>
+        <a href="/temporal-range/">Create a Temporal Range</a>
+      </div>
+      <div class="shareable">
+        <h3>Pitt PokeResearch</h3>
+        <p>Online shiny/lucky Pokémon list and React Native App. It also provides market pricing for Pokémon TCG packs and particular chase cards.</p>
+        <ul>
+          <li>Data Linked to Google Accounts</li>
+          <li>Lucky/Shiny Personal List</li>
+          <li>English Pokémon TCG Unopened Packs, Booster Boxes, and Elite Trainer Box Prices</li>
+          <li>English Pokémon TCG Chase Card Prices</li>
+          <li>Japanese Pokémon TCG Unopened Packs and Booster Boxes prices</li>
+          <li>Native Mapping App has been retired</li>
+        </ul>
+        <a href="https://www.pittpokeresearch.com/">pittpokeresearch.com</a>
+      </div>
+      <div class="shareable">
+        <h3>Orbits</h3>
+        <p>An exploration of CSS animation and JS using scaled orbit speeds and planet sizes.</p>
+        <p>Current working scales are:</p>
+        <ul>
+          <li>Orbit Speed: 20 seconds per 1 earth year.</li>
+          <li>Sun Size: 80,000KM per pixel.</li>
+          <li>Planet Size: 1,000KM per pixel.</li>
+          <li>Orbit Size: 300,000KM per pixel.</li>
+        </ul>
+        <a href="/orbits/index.html">Launch Orbit</a>
+      </div>
+      <div class="shareable">
+        <h3>The Speed of Light</h3>
+        <p>A real-time scaled demonstration of the speed of light. Watch as a beam of light travels across the solar system.</p>
+        <a href="/lightspeed/">Launch Lightspeed</a>
+      </div>
+      <div class="shareable">
+        <h3>Planets</h3>
+        <p>A relative size conversion tool. Measures one object and converts it for the rest. For example, if the Sun were set to 1000cm, the Earth would be 9.16cm, and the orbit of Earth around the sun would be 214942.53cm if building a scale model.</p>
+        <a href="/planets/index.html">Make a scale model</a>
+      </div>
+      <div class="shareable">
+        <h3>Time Dilation</h3>
+        <p>Calculator for showing time dilation. Enter a length of time and a percent speed of light
+        to get a relative time passage number.</p>
+        <a href="/time-dilation/index.html">Travel to the future</a>
+      </div>
+      <div class="shareable">
+        <h3>Websites To Visit</h3>
+        <ul>
+          <li><a href="https://www.taniarascia.com/" rel="nofollow">Tania Rascia</a></li>
+          <li><a href="https://thadbloom.com/" rel="nofollow">Thad Bloom</a></li>
+          <li><a href="https://tvondavi.github.io/" rel="nofollow">Thomas Şerban von Davier</a></li>
+        </ul>
+        <p>All of these are respected people who have great content and are very approachable.</p>
+      </div>
     </div>
-  </div>
-  <!--
-  <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  -->
+  </main>
+  <footer>
+    <div class="inner">
+      © 2026 Clinton N. Godlesky | 
+      <a href="https://fossil.15656.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Paleontology Writing</a></div>
+  </footer>
 </body>
 </html>
