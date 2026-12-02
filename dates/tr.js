@@ -51,12 +51,14 @@ var app = {
   updaters: [],
   drawers: [],
   refreshAt: Infinity,
+  celebrations: [],
 
   init: function () {
     this.entries = this.load();
     this.setUpForm();
     this.setUpCalendar();
     this.render();
+    this.celebrateToday();
     setInterval(function () { app.tick(); }, 1000);
 
     var resizeTimer;
@@ -246,6 +248,7 @@ var app = {
     this.updaters = [];
     this.drawers = [];
     this.refreshAt = Infinity;
+    this.celebrations = [];
     document.getElementById("empty").hidden = this.entries.length > 0;
     this.renderList();
     this.renderUpcoming();
@@ -256,9 +259,99 @@ var app = {
 
   tick: function () {
     var now = Date.now();
-    // A milestone just passed: rebuild so the lists move on.
-    if (now >= this.refreshAt) return this.render();
+    // Something just passed: celebrate if it was a birthday or milestone,
+    // then rebuild so the lists move on.
+    if (now >= this.refreshAt) {
+      var due = this.celebrations.filter(function (c) { return c.time <= now; });
+      if (due.length) this.celebrate(due.map(function (c) { return c.message; }).join("\n"));
+      return this.render();
+    }
     this.updaters.forEach(function (update) { update(now); });
+  },
+
+  // ---- Celebrations ----
+
+  // Celebrate `message` if the page is open when `time` arrives.
+  celebrateAt: function (time, message) {
+    this.celebrations.push({ time: time, message: message });
+    this.refreshAt = Math.min(this.refreshAt, time);
+  },
+
+  anniversaryMessage: function (entry, n) {
+    return entry.name + " · " + this.kinds[entry.kind].next(n) + " today! 🎉";
+  },
+
+  // On load: celebrate anything whose day is today, once per entry per day.
+  celebrateToday: function () {
+    var now = Date.now();
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem("dates.celebrated")) || {}; } catch (e) {}
+    var messages = [];
+    this.entries.forEach(function (entry) {
+      if (!agetime.isAnniversaryToday(entry, now)) return;
+      var today = agetime.todayIn(entry.timeZone);
+      if (seen[entry.id] === today) return;
+      seen[entry.id] = today;
+      messages.push(app.anniversaryMessage(entry, agetime.years(entry, now).whole));
+    });
+    if (!messages.length) return;
+    try { localStorage.setItem("dates.celebrated", JSON.stringify(seen)); } catch (e) {}
+    this.celebrate(messages.join("\n"));
+  },
+
+  // A message pop-up, plus confetti unless the viewer prefers less motion.
+  celebrate: function (message) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var toast = this.el("div", "toast", message);
+    toast.setAttribute("role", "status");
+    toast.addEventListener("click", function () { toast.remove(); });
+    document.body.appendChild(toast);
+    setTimeout(function () { toast.remove(); }, 5000);
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var canvas = document.getElementById("confetti");
+    if (reduce || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var dpr = window.devicePixelRatio || 1;
+    var w = window.innerWidth, h = window.innerHeight;
+    canvas.hidden = false;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var colours = ["#8ac6c3", "#3f8f8a", "#e07a5f", "#f2cc8f", "#c0587e", "#5b7fc7"];
+    var bits = [];
+    for (var i = 0; i < 160; i++) {
+      bits.push({
+        x: w / 2 + (Math.random() - 0.5) * 120, y: h * 0.35,
+        vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+        size: 5 + Math.random() * 6, spin: Math.random() * Math.PI, vs: (Math.random() - 0.5) * 0.4,
+        colour: colours[i % colours.length]
+      });
+    }
+    var started = performance.now();
+    var frame = function (t) {
+      var elapsed = t - started;
+      ctx.clearRect(0, 0, w, h);
+      bits.forEach(function (b) {
+        b.vy += 0.35;
+        b.vx *= 0.99;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.spin += b.vs;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.spin);
+        ctx.globalAlpha = Math.max(0, 1 - elapsed / 3000);
+        ctx.fillStyle = b.colour;
+        ctx.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
+        ctx.restore();
+      });
+      if (elapsed < 3000) requestAnimationFrame(frame);
+      else canvas.hidden = true;
+    };
+    requestAnimationFrame(frame);
   },
 
   live: function (update) {
@@ -324,10 +417,14 @@ var app = {
       var y = agetime.years(entry, now);
       var fraction = (now - y.last) / (y.next - y.last);
       bar.style.width = (fraction * 100).toFixed(3) + "%";
-      nextText.textContent = agetime.isAnniversaryToday(entry, now) ? kind.today
-        : kind.next(y.whole + 1) + " " + app.relative(y.next - now) +
+      var isToday = agetime.isAnniversaryToday(entry, now);
+      item.classList.toggle("today", isToday);
+      nextText.textContent = isToday ? kind.today
+        : app.nextText(entry, y.whole + 1) + " " + app.relative(y.next - now) +
           " (" + app.formatDate(y.next, false) + ")";
     });
+    var y0 = agetime.years(entry, Date.now());
+    this.celebrateAt(y0.next, this.anniversaryMessage(entry, y0.whole + 1));
 
     // Details panel.
     var panel = el("div", "details");
@@ -365,6 +462,27 @@ var app = {
       "Since " + this.formatDate(agetime.start(entry), true) +
       (entry.timeZone !== this.localZone() ? " (" + entry.timeZone.replace(/_/g, " ") + ")" : "")));
 
+    // Facts about the day itself.
+    var b = agetime.local(entry);
+    var born = entry.kind === "birthday" || entry.kind === "pet";
+    panel.appendChild(el("h3", "", born ? "Born on…" : "On that day"));
+    var facts = el("dl", "stats");
+    panel.appendChild(facts);
+    var factRows = [
+      [born ? "Born on a" : "It was a", agefacts.weekday(b)],
+      ["Moon", agefacts.moonPhase(agetime.start(entry))]
+    ];
+    if (born) {
+      factRows.push(["Star sign", agefacts.starSign(b.month, b.day)]);
+      var animal = agefacts.chineseZodiac(b);
+      if (animal) factRows.push(["Chinese zodiac", animal]);
+      factRows.push(["Birthstone", agefacts.birthstones[b.month - 1]]);
+    }
+    if (entry.kind === "birthday") factRows.push(["Generation", agefacts.generation(b.year)]);
+    factRows.forEach(function (row) {
+      app.stat(facts, row[0]).textContent = row[1];
+    });
+
     // Totals in other units.
     panel.appendChild(el("h3", "", "In other units"));
     var units = el("dl", "stats");
@@ -385,6 +503,38 @@ var app = {
       });
     });
 
+    // Fun numbers. Space ones are calculated; body ones are estimates.
+    panel.appendChild(el("h3", "", "Fun numbers"));
+    var fun = el("dl", "stats");
+    panel.appendChild(fun);
+    var whole = function (n) { return Math.floor(n).toLocaleString(); };
+    var funRows = [
+      ["Today is day", function (now) {
+        var t = agetime.parts(now, entry.timeZone);
+        return (Math.round((Date.UTC(t.year, t.month - 1, t.day) - Date.UTC(b.year, b.month - 1, b.day)) / agetime.DAY) + 1).toLocaleString();
+      }],
+      ["Full moons", function (now) { return "~" + agefacts.fullMoonsBetween(start, now).toLocaleString(); }],
+      ["Around the Sun", function (now) { return whole(agefacts.kmAroundSun(now - start)) + " km"; }],
+      ["Through the galaxy", function (now) { return whole(agefacts.kmThroughGalaxy(now - start)) + " km"; }],
+      ["Earth spins", function (now) {
+        return agefacts.earthSpins(now - start).toLocaleString(undefined, { maximumFractionDigits: 3 });
+      }]
+    ];
+    if (kind.person) {
+      funRows.push(
+        ["Heartbeats", function (now) { return "~" + whole((now - start) / 60000 * 80); }],
+        ["Breaths", function (now) { return "~" + whole((now - start) / 60000 * 15); }],
+        ["Hours asleep", function (now) { return "~" + whole((now - start) / 3600000 / 3); }]
+      );
+    }
+    funRows.forEach(function (row) {
+      var value = app.stat(fun, row[0]);
+      app.live(function (now) { value.textContent = row[1](now); });
+    });
+    panel.appendChild(el("p", "hint", kind.person
+      ? "Heartbeats, breaths and sleep are estimates (80 beats and 15 breaths a minute, a third of life asleep)."
+      : "Full moons are counted from the average lunar cycle, so may be off by one."));
+
     // Milestones.
     panel.appendChild(el("h3", "", "Milestones"));
     var milestones = agetime.milestones(entry, Date.now());
@@ -403,13 +553,32 @@ var app = {
       });
     });
     if (milestones.upcoming.length) {
-      this.refreshAt = Math.min(this.refreshAt, milestones.upcoming[0].time);
+      var nextM = milestones.upcoming[0];
+      this.celebrateAt(nextM.time, entry.name + " just hit " + this.milestoneWhat(entry, nextM) + "! 🎉");
     }
     if (milestones.recent) {
       var li = el("li", "past");
       li.appendChild(el("strong", "", milestones.recent.count.toLocaleString() + " " + milestones.recent.unit));
       li.appendChild(el("span", "when", "passed " + this.formatDate(milestones.recent.time, true)));
       mlist.appendChild(li);
+    }
+
+    // Traditional anniversary gifts.
+    if (entry.kind === "anniversary") {
+      panel.appendChild(el("h3", "", "Anniversary gifts"));
+      var reached = agetime.years(entry, Date.now()).whole;
+      var gifts = el("ul", "gifts");
+      var marked = false;
+      Object.keys(agefacts.gifts).map(Number).forEach(function (n) {
+        var state = n <= reached ? "done" : !marked ? "next" : "later";
+        if (state === "next") marked = true;
+        var chip = el("li", "gift " + state);
+        chip.appendChild(el("b", "", app.ordinal(n)));
+        chip.appendChild(document.createTextNode(agefacts.gifts[n]));
+        chip.title = app.formatDate(agetime.monthsAfter(entry, 12 * n), false);
+        gifts.appendChild(chip);
+      });
+      panel.appendChild(gifts);
     }
 
     // Other planets.
@@ -517,7 +686,7 @@ var app = {
         app.refreshAt = Math.min(app.refreshAt, agetime.nextMidnight(now, entry.timeZone));
       }
       items.push({
-        entry: entry, time: y.next, yearly: true, what: kind.next(y.whole + 1),
+        entry: entry, time: y.next, yearly: true, what: app.nextText(entry, y.whole + 1),
         event: function () { return app.occurrenceEvent(entry, y.whole + 1, y.next); }
       });
       agetime.milestones(entry, now).upcoming.forEach(function (m) {
@@ -549,6 +718,13 @@ var app = {
         when.textContent = app.relative(item.time - now) + " · " + app.formatDate(item.time, !item.yearly);
       });
     });
+  },
+
+  // "Turns 44", or "16th anniversary · 🎁 Silver hollowware" for anniversaries.
+  nextText: function (entry, n) {
+    var text = this.kinds[entry.kind].next(n);
+    if (entry.kind === "anniversary" && agefacts.gifts[n]) text += " · 🎁 " + agefacts.gifts[n];
+    return text;
   },
 
   milestoneWhat: function (entry, m) {
