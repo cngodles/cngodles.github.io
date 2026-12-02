@@ -395,6 +395,8 @@ var app = {
       li.appendChild(el("strong", "", m.count.toLocaleString() + " " + m.unit));
       var when = el("span", "when");
       li.appendChild(when);
+      var label = entry.name + " " + app.milestoneWhat(entry, m);
+      li.appendChild(app.calendarButton(label, function () { return app.milestoneEvent(entry, m); }, label));
       mlist.appendChild(li);
       app.live(function (now) {
         when.textContent = app.relative(m.time - now) + " · " + app.formatDate(m.time, true);
@@ -514,9 +516,15 @@ var app = {
         // Drop the "today" item at midnight.
         app.refreshAt = Math.min(app.refreshAt, agetime.nextMidnight(now, entry.timeZone));
       }
-      items.push({ entry: entry, time: y.next, yearly: true, what: kind.next(y.whole + 1) });
+      items.push({
+        entry: entry, time: y.next, yearly: true, what: kind.next(y.whole + 1),
+        event: function () { return app.occurrenceEvent(entry, y.whole + 1, y.next); }
+      });
       agetime.milestones(entry, now).upcoming.forEach(function (m) {
-        items.push({ entry: entry, time: m.time, what: app.milestoneWhat(entry, m) });
+        items.push({
+          entry: entry, time: m.time, what: app.milestoneWhat(entry, m),
+          event: function () { return app.milestoneEvent(entry, m); }
+        });
       });
     });
 
@@ -534,6 +542,8 @@ var app = {
         when.textContent = "Today";
         return;
       }
+      var label = item.entry.name + " " + item.what;
+      li.appendChild(app.calendarButton(label, item.event, label));
       app.refreshAt = Math.min(app.refreshAt, item.time);
       app.live(function (now) {
         when.textContent = app.relative(item.time - now) + " · " + app.formatDate(item.time, !item.yearly);
@@ -587,19 +597,53 @@ var app = {
       }
       if (options.milestoneYears > 0) {
         agetime.allMilestones(entry, until).forEach(function (m) {
-          if (m.time <= now) return;
-          events.push([
-            "UID:" + entry.id + "-" + m.count + "-" + m.unit + "@whatsmyage",
-            "DTSTAMP:" + stamp,
-            "DTSTART:" + app.icsTime(m.time),
-            "DTEND:" + app.icsTime(m.time + 15 * 60000),
-            "SUMMARY:" + app.icsText(entry.name + ": " + app.milestoneWhat(entry, m)),
-            "TRANSP:TRANSPARENT"
-          ]);
+          if (m.time > now) events.push(app.milestoneEvent(entry, m));
         });
       }
     });
     return events;
+  },
+
+  // A single milestone, at its exact time.
+  milestoneEvent: function (entry, m) {
+    return [
+      "UID:" + entry.id + "-" + m.count + "-" + m.unit + "@whatsmyage",
+      "DTSTAMP:" + this.icsTime(Date.now()),
+      "DTSTART:" + this.icsTime(m.time),
+      "DTEND:" + this.icsTime(m.time + 15 * 60000),
+      "SUMMARY:" + this.icsText(entry.name + ": " + this.milestoneWhat(entry, m)),
+      "TRANSP:TRANSPARENT"
+    ];
+  },
+
+  // One birthday or anniversary (the `n`th), as a one-off all-day event on
+  // its local date.
+  occurrenceEvent: function (entry, n, time) {
+    var p = agetime.parts(time, entry.timeZone);
+    var day = function (d) {
+      var u = new Date(Date.UTC(p.year, p.month - 1, p.day + d));
+      return u.getUTCFullYear() + agetime.pad(u.getUTCMonth() + 1) + agetime.pad(u.getUTCDate());
+    };
+    return [
+      "UID:" + entry.id + "-year-" + n + "@whatsmyage",
+      "DTSTAMP:" + this.icsTime(Date.now()),
+      "DTSTART;VALUE=DATE:" + day(0),
+      "DTEND;VALUE=DATE:" + day(1),
+      "SUMMARY:" + this.icsText(entry.name + ": " + this.kinds[entry.kind].next(n)),
+      "TRANSP:TRANSPARENT"
+    ];
+  },
+
+  // A small 📅 button that downloads one event.
+  calendarButton: function (label, makeEvent, fileName) {
+    var button = this.el("button", "cal-one", "📅");
+    button.type = "button";
+    button.title = "Add to calendar";
+    button.setAttribute("aria-label", "Add " + label + " to calendar");
+    button.addEventListener("click", function () {
+      app.downloadCalendar([makeEvent()], fileName);
+    });
+    return button;
   },
 
   calendarFile: function (events) {
