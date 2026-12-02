@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dates</title>
+  <link type="text/css" rel="stylesheet" href="tr.css">
+  <script src="time.js" defer></script>
+  <script src="tr.js" defer></script>
+</head>
+
+<body>
+  <header>
+    <div class="inner">
+      <h1>Dates</h1>
+    </div>
+  </header>
+
+  <main class="inner">
+    <p id="empty">Nothing added yet.</p>
+    <ul id="entries"></ul>
+    <button type="button" id="open-add">Add a date</button>
+    <p class="hint">Saved in this browser only. Tap a name for more.</p>
+
+    <section id="upcoming" hidden>
+      <div class="section-head">
+        <h2>Upcoming</h2>
+        <button type="button" id="calendar-all">Add all to calendar</button>
+      </div>
+      <ol id="upcoming-list"></ol>
+    </section>
+
+    <section id="together" hidden>
+      <h2>Together</h2>
+      <div id="together-body"></div>
+    </section>
+
+    <section id="timeline" hidden>
+      <h2>Timeline</h2>
+      <div id="timeline-chart"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Version 3.0</p>
+  </footer>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-person" class="dialog-form">
+      <h2 id="add-title">Add a date</h2>
+      <label>What is it?
+        <select name="kind"></select>
+      </label>
+      <label><span id="name-label">Name</span>
+        <input name="name" required maxlength="60" autocomplete="off">
+      </label>
+      <label><span id="date-label">Birth date</span>
+        <input type="date" name="date" required min="1900-01-01">
+      </label>
+      <label><span><span id="time-label">Birth time</span> <span class="hint">(optional, midnight if blank)</span></span>
+        <input type="time" name="time">
+      </label>
+      <label><span id="zone-label">Time zone of birth</span>
+        <select name="timeZone"></select>
+      </label>
+      <p id="form-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="delete-entry" class="danger" hidden>Delete</button>
+        <button type="button" id="cancel-add">Cancel</button>
+        <button type="submit" id="save-entry">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cal-dialog" aria-labelledby="cal-title">
+    <form id="cal-form" class="dialog-form">
+      <h2 id="cal-title">Add to calendar</h2>
+      <fieldset>
+        <legend>Which dates</legend>
+        <div id="cal-entries"></div>
+        <button type="button" id="cal-toggle-all" class="link">Select none</button>
+      </fieldset>
+      <fieldset>
+        <legend>Include</legend>
+        <label class="check">
+          <input type="checkbox" name="yearly" checked>
+          Birthdays &amp; anniversaries (every year)
+        </label>
+        <label class="check">
+          <input type="checkbox" name="milestones" checked>
+          <span>Milestones in the next
+            <select name="years" aria-label="Years of milestones">
+              <option value="1">1 year</option>
+              <option value="5">5 years</option>
+              <option value="10" selected>10 years</option>
+              <option value="20">20 years</option>
+            </select>
+          </span>
+        </label>
+      </fieldset>
+      <p id="cal-count" class="hint"></p>
+      <div class="actions">
+        <button type="button" id="cal-cancel">Cancel</button>
+        <button type="submit" id="cal-download">Download</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
