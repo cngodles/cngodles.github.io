@@ -44,7 +44,7 @@
 
     .main {
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       min-width: 0;
     }
 
@@ -236,10 +236,8 @@
     <aside class="sidebar">
       <div class="card">
         <h1>Artemis II</h1>
-        <div class="subtle" style="margin-bottom:14px;">Live JPL Horizons ephemeris viewer</div>
+        <div class="subtle" style="margin-bottom:14px;">JPL Horizons ephemeris, April 2–10, 2026</div>
         <div class="btn-row">
-          <button id="fetchBtn">Current Location</button>
-          <button id="fullMissionBtn">Full Mission</button>
           <button id="playBtn" disabled>Play</button>
         </div>
         <div id="error" class="error"></div>
@@ -276,26 +274,6 @@
   <script>
     const NOMINAL_MOON_DISTANCE_KM = 384400;
     const EARTH_RADIUS_KM = 6378.137;
-
-    // Hardcoded mission parameters
-    const MISSION_START = '2026-Apr-02 02:00';
-    const MISSION_END   = '2026-Apr-10 23:00';
-    const OBJECT_ID     = '-1024';
-
-    function nowToHorizons() {
-      const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const fmt = d => {
-        const y  = d.getUTCFullYear();
-        const m  = MONTHS[d.getUTCMonth()];
-        const dd = String(d.getUTCDate()).padStart(2, '0');
-        const hh = String(d.getUTCHours()).padStart(2, '0');
-        const mm = String(d.getUTCMinutes()).padStart(2, '0');
-        return `${y}-${m}-${dd} ${hh}:${mm}`;
-      };
-      const now  = new Date();
-      const soon = new Date(now.getTime() + 60000); // +1 minute so stop > start
-      return { start: fmt(now), stop: fmt(soon) };
-    }
 
     const sliderEl = document.getElementById('slider');
     const timeLabelEl = document.getElementById('timeLabel');
@@ -367,49 +345,33 @@ $$EOE`;
       };
     }
 
-    function buildHorizonsParams(command, start, stop, step) {
-      return new URLSearchParams({
-        format: 'text',
-        COMMAND: `'${command}'`,
-        EPHEM_TYPE: 'VECTORS',
-        CENTER: `'500@399'`,
-        START_TIME: `'${start}'`,
-        STOP_TIME:  `'${stop}'`,
-        STEP_SIZE:  `'${step}'`,
-        TIME_TYPE:  `'UT'`,
-        OBJ_DATA:   `'NO'`
-      });
-    }
-
-    async function fetchBoth(start, stop, step) {
-      const [shipText, moonText] = await Promise.all([
-        fetch(`https://ssd.jpl.nasa.gov/api/horizons.api?${buildHorizonsParams(OBJECT_ID, start, stop, step)}`).then(r => r.text()),
-        fetch(`https://ssd.jpl.nasa.gov/api/horizons.api?${buildHorizonsParams('301', start, stop, step)}`).then(r => r.text())
-          .catch(err => { console.warn('Moon fetch failed:', err); return ''; })
-      ]);
-      return { shipText, moonData: parseHorizonsVectors(moonText) };
+    // Hourly Horizons vectors for the whole mission, saved in data/ because
+    // the Horizons API doesn't allow requests from other sites' pages.
+    async function fetchText(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+      return response.text();
     }
 
     function setError(message = '') {
       errorEl.textContent = message;
     }
 
-    async function fetchHorizonsText(start, stop, step) {
+    async function loadMission() {
       setError('');
-      document.getElementById('fetchBtn').disabled = true;
-      document.getElementById('fullMissionBtn').disabled = true;
       try {
-        const { shipText, moonData } = await fetchBoth(start, stop, step);
-        moonFrames = moonData;
+        const [shipText, moonText] = await Promise.all([
+          fetchText('data/ship.txt'),
+          fetchText('data/moon.txt')
+            .catch(err => { console.warn('Moon data failed to load:', err); return ''; })
+        ]);
+        moonFrames = parseHorizonsVectors(moonText);
         document.getElementById('moonPill').innerHTML =
           `<span class="dot" style="background: var(--moon)"></span>Moon${moonFrames.length ? '' : ' (nominal)'}`;
         parseAndRender(shipText);
         document.getElementById('playBtn').disabled = !frames.length;
       } catch (err) {
-        setError(`Fetch failed: ${err.message}`);
-      } finally {
-        document.getElementById('fetchBtn').disabled = false;
-        document.getElementById('fullMissionBtn').disabled = false;
+        setError(`Couldn't load the mission data: ${err.message}`);
       }
     }
 
@@ -524,9 +486,8 @@ $$EOE`;
 
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
     }
@@ -587,7 +548,8 @@ $$EOE`;
         ctx.fillStyle = '#aab5df';
         ctx.font = '16px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillText('Load Horizons data to draw the scene.', width * 0.5, height * 0.5);
+        ctx.fillText('Loading mission data…', width * 0.5, height * 0.5);
+        ctx.textAlign = 'left';
         return;
       }
 
@@ -803,18 +765,12 @@ $$EOE`;
       });
     });
 
-    document.getElementById('fetchBtn').addEventListener('click', () => {
-      const { start, stop } = nowToHorizons();
-      fetchHorizonsText(start, stop, '1 m');
-    });
-    document.getElementById('fullMissionBtn').addEventListener('click', () => {
-      fetchHorizonsText(MISSION_START, MISSION_END, '1 h');
-    });
     document.getElementById('playBtn').addEventListener('click', togglePlay);
     sliderEl.addEventListener('input', () => setFrame(Number(sliderEl.value)));
     window.addEventListener('resize', resizeCanvas);
 
     resizeCanvas();
+    loadMission();
   </script>
 </body>
 </html>

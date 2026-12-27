@@ -40,12 +40,19 @@
   – Equatorial plane = X–Z<br>
 </div>
 
-<!-- Three.js core (global THREE) -->
-<script src="https://unpkg.com/three@0.165.0/build/three.min.js"></script>
-<!-- OrbitControls attaches itself to THREE.OrbitControls -->
-<script src="https://unpkg.com/three@0.165.0/examples/js/controls/OrbitControls.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+  }
+}
+</script>
 
-<script>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
   // ===== PHYSICAL CONSTANTS (KM, HOURS) =====
   const MARS_RADIUS_KM   = 3396;
   const PHOBOS_ORBIT_KM  = 9377;
@@ -163,7 +170,7 @@
   camera.lookAt(0, 0, 0);
 
   // ===== ORBIT CONTROLS (TOUCH / MOUSE) =====
-  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
 

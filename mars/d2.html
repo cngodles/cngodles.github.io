@@ -38,9 +38,17 @@
   – Equatorial plane = X–Z<br>
 </div>
 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+  }
+}
+</script>
 <script type="module">
-  import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
-  import { OrbitControls } from 'https://unpkg.com/three@0.165.0/examples/jsm/controls/OrbitControls.js';
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
   // ===== PHYSICAL CONSTANTS (KM, HOURS) =====
   const MARS_RADIUS_KM   = 3396;
