@@ -10,6 +10,8 @@ Source for [cngodles.github.io](https://cngodles.github.io/), my personal homepa
 | Planets | [`/planets/`](https://cngodles.github.io/planets/index.html) | Relative size converter for building scale models |
 | Time Dilation | [`/time-dilation/`](https://cngodles.github.io/time-dilation/index.html) | Relativistic time dilation calculator |
 | Mars | [`/mars/`](https://cngodles.github.io/mars/index.html) | Mars, Phobos, and Deimos with to-scale orbits |
+| Fossil Desk | [`/stories/fossil-desk/`](https://cngodles.github.io/stories/fossil-desk/) | Story of a fossil desk rebuilt in 3D |
+| Swingwing | [`/stories/swingwing/`](https://cngodles.github.io/stories/swingwing/) | Story of a LEGO ship and its building instructions |
 
 The Speed of Light (`/lightspeed/`) and the Temporal Range Chart Generator (`/temporal-range/`) are hosted from their own repositories.
 

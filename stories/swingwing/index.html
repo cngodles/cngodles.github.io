@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building instructions for my old LEGO ship | Clint on Git</title>
+  <meta name="description" content="I was about 18 when I built this LEGO ship, modeled after the Arwing from Star Fox. In 2026 I used AI to write the building instructions.">
+  <link rel="canonical" href="https://cngodles.github.io/stories/swingwing/">
+  <meta name="theme-color" content="#f29a16">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Clint on Git">
+  <meta property="og:title" content="Building instructions for my old LEGO ship">
+  <meta property="og:description" content="I was about 18 when I built this LEGO ship, modeled after the Arwing from Star Fox. In 2026 I used AI to write the building instructions.">
+  <meta property="og:url" content="https://cngodles.github.io/stories/swingwing/">
+  <meta property="og:image" content="https://cngodles.github.io/stories/swingwing/ship.webp">
+  <meta property="og:image:width" content="1400">
+  <meta property="og:image:height" content="788">
+  <meta property="og:image:alt" content="A LEGO spaceship with a blue nose, red tail fins and gray swing wings, against a starry sky">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patua+One&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "Building instructions for my old LEGO ship",
+      "description": "I was about 18 when I built this LEGO ship, modeled after the Arwing from Star Fox. In 2026 I used AI to write the building instructions.",
+      "url": "https://cngodles.github.io/stories/swingwing/",
+      "image": "https://cngodles.github.io/stories/swingwing/ship.webp",
+      "datePublished": "2026-12-28",
+      "author": {
+        "@type": "Person",
+        "name": "Clinton N. Godlesky",
+        "url": "https://cngodles.github.io/"
+      }
+    }
+  </script>
+  <style>
+    body             { margin: 0; font-family: 'Patua One', sans-serif; color:#202020; background-color: #f29a16; min-width:320px; }
+    header           { padding: 50px; text-align: center; border-bottom: 1px solid #333; background-color: #f29a16; }
+    header p         { font-size: 50px; margin: 0; padding: 0; }
+    header a         { color: inherit; text-decoration: none; }
+    main             { display:block; padding: 30px; background-color: #fff; border-bottom: 1px solid #ccc; line-height: 1.5; }
+    main a           { color:#2457e6; }
+    .inner           { margin: 0 auto; max-width: 960px; }
+    h1               { font-size: 40px; font-weight: 400; line-height: 1.15; margin: 10px 0; }
+    h2               { font-size: 28px; font-weight: 400; margin: 0 0 10px; }
+    section          { border-top: 1px solid #eee; padding: 40px 0; }
+    section p, section li { max-width: 44em; }
+    figure           { margin: 24px 0 0; }
+    figure img, figure video { display: block; max-width: 100%; height: auto; }
+    [hidden]         { display: none !important; }
+    figcaption       { margin-top: 8px; font-size: 15px; color: #595959; }
+    .hero            { margin: 24px 0 40px; }
+    .made            { margin: 0; color: #595959; }
+    button           { margin-top: 14px; min-height: 48px; padding: 10px 22px; font: inherit; font-size: 18px; color: #202020; background: #f29a16; border: 1px solid #202020; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #2457e6; outline-offset: 2px; }
+    .footer-link     { color:#fff; }
+    footer           { padding: 30px; text-align: center; font-size: 14px; color:#fff; }
+    @media (max-width: 600px) {
+      header         { padding: 25px; }
+      header p       { font-size: 32px; }
+      h1             { font-size: 30px; }
+      main           { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header><p><a href="/">Clint / cngodles</a></p></header>
+  <main>
+    <div class="inner">
+      <h1>Building instructions for my old LEGO ship</h1>
+      <p class="made">Swingwing, documented in December 2026 with AI, Blender and LDraw</p>
+        <figure class="hero">
+          <img src="ship.webp" width="1400" height="788" alt="A LEGO spaceship with a blue nose, red tail fins and gray swing wings, against a starry sky" fetchpriority="high" decoding="async">
+        </figure>
+      <section>
+        <h2>The Ship</h2>
+        <p>I was about 18 when I built this ship, and I modeled it after the Arwing from Star Fox. I have always wanted to document how to build it.</p>
+        <figure>
+          <img src="original.webp" width="1400" height="858" alt="The original LEGO ship from above, dusty and scuffed, with its wings swung out" loading="lazy" decoding="async">
+          <figcaption>The original ship. It is dusty, and one of the green lights is missing from the tail.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>The Wings</h2>
+        <p>The wings swing out and fold back, which is where the name comes from. Each one turns on a pivot hidden between the gray deck and the red wedge under it.</p>
+        <figure id="wings">
+          <img src="wings-folded.webp" width="1304" height="901" alt="The LEGO ship with its wings folded back" loading="lazy" decoding="async">
+          <img src="wings-out.webp" width="1304" height="901" alt="The LEGO ship with its wings swung out" decoding="async" hidden>
+        </figure>
+        <button type="button" id="swing" hidden>Swing the wings out</button>
+      </section>
+      <section>
+        <h2>Eight Tries</h2>
+        <p>I started with a prompt and a video clip of the ship. The AI got it wrong and missed a lot of details. I had it stop producing finished PDFs and asked it to walk me through the build step by step while I made corrections.</p>
+        <p>When we got close to finished, I had it build a true 3D model to cut down on mistakes in the pictures. The eighth try became the guide.</p>
+        <ul>
+          <li>58 pieces</li>
+          <li>12 steps</li>
+          <li>32 pages</li>
+        </ul>
+        <figure>
+          <img src="guide-step-6.webp" width="1400" height="1082" alt="Guide page for step 6, Hang the ribbed engines, with a picture, a parts list and build notes" loading="lazy" decoding="async">
+          <figcaption>Step 6 in the guide.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>Testing</h2>
+        <p>In the 3D model, each wing was checked at every degree of its quarter turn, and nothing gets in its way. A few of the digital parts overlap slightly, including where the engines meet the red wedge. The guide has not been tested with real bricks yet.</p>
+      </section>
+      <section>
+        <h2>The Guide</h2>
+        <p>The guide is not public yet. A link will go here when it is.</p>
+      </section>
+      <section>
+        <h2>Credits</h2>
+        <p>Part shapes are from the <a href="https://www.ldraw.org/">LDraw Parts Library</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, converted, colored and rendered in Blender. Part authors are credited in the guide.</p>
+        <p>LEGO is a trademark of the LEGO Group. Star Fox and Arwing belong to Nintendo. Neither company sponsors or endorses this project.</p>
+      </section>
+      <p><a href="/">Back to all projects</a></p>
+    </div>
+  </main>
+  <footer>
+    <div class="inner">
+      © 2026 Clinton N. Godlesky |
+      <a href="https://fossil.15656.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Paleontology Writing</a></div>
+  </footer>
+  <script>
+    const button = document.getElementById('swing');
+    const [folded, out] = document.querySelectorAll('#wings img');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = out.hidden;
+      out.hidden = !open;
+      folded.hidden = open;
+      button.textContent = open ? 'Fold the wings' : 'Swing the wings out';
+    });
+  </script>
+</body>
+</html>

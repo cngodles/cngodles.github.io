@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I rebuilt my fossil desk in 3D, and my cat can wreck it | Clint on Git</title>
+  <meta name="description" content="How I used AI, Blender and three.js to rebuild my fossil desk in 3D, move it to a Meta Quest 3 and turn it into a game for my cat.">
+  <link rel="canonical" href="https://cngodles.github.io/stories/fossil-desk/">
+  <meta name="theme-color" content="#f29a16">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Clint on Git">
+  <meta property="og:title" content="I rebuilt my fossil desk in 3D, and my cat can wreck it">
+  <meta property="og:description" content="How I used AI, Blender and three.js to rebuild my fossil desk in 3D, move it to a Meta Quest 3 and turn it into a game for my cat.">
+  <meta property="og:url" content="https://cngodles.github.io/stories/fossil-desk/">
+  <meta property="og:image" content="https://cngodles.github.io/stories/fossil-desk/cat-on-desk.webp">
+  <meta property="og:image:width" content="1128">
+  <meta property="og:image:height" content="634">
+  <meta property="og:image:alt" content="A tabby cat standing on a 3D desk, knocking over fossil tools">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patua+One&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": "I rebuilt my fossil desk in 3D, and my cat can wreck it",
+      "description": "How I used AI, Blender and three.js to rebuild my fossil desk in 3D, move it to a Meta Quest 3 and turn it into a game for my cat.",
+      "url": "https://cngodles.github.io/stories/fossil-desk/",
+      "image": "https://cngodles.github.io/stories/fossil-desk/cat-on-desk.webp",
+      "datePublished": "2026-12-28",
+      "author": {
+        "@type": "Person",
+        "name": "Clinton N. Godlesky",
+        "url": "https://cngodles.github.io/"
+      }
+    }
+  </script>
+  <style>
+    body             { margin: 0; font-family: 'Patua One', sans-serif; color:#202020; background-color: #f29a16; min-width:320px; }
+    header           { padding: 50px; text-align: center; border-bottom: 1px solid #333; background-color: #f29a16; }
+    header p         { font-size: 50px; margin: 0; padding: 0; }
+    header a         { color: inherit; text-decoration: none; }
+    main             { display:block; padding: 30px; background-color: #fff; border-bottom: 1px solid #ccc; line-height: 1.5; }
+    main a           { color:#2457e6; }
+    .inner           { margin: 0 auto; max-width: 960px; }
+    h1               { font-size: 40px; font-weight: 400; line-height: 1.15; margin: 10px 0; }
+    h2               { font-size: 28px; font-weight: 400; margin: 0 0 10px; }
+    section          { border-top: 1px solid #eee; padding: 40px 0; }
+    section p, section li { max-width: 44em; }
+    figure           { margin: 24px 0 0; }
+    figure img, figure video { display: block; max-width: 100%; height: auto; }
+    figcaption       { margin-top: 8px; font-size: 15px; color: #595959; }
+    .hero            { margin: 24px 0 40px; }
+    .made            { margin: 0; color: #595959; }
+    button           { margin-top: 14px; min-height: 48px; padding: 10px 22px; font: inherit; font-size: 18px; color: #202020; background: #f29a16; border: 1px solid #202020; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #2457e6; outline-offset: 2px; }
+    .footer-link     { color:#fff; }
+    footer           { padding: 30px; text-align: center; font-size: 14px; color:#fff; }
+    @media (max-width: 600px) {
+      header         { padding: 25px; }
+      header p       { font-size: 32px; }
+      h1             { font-size: 30px; }
+      main           { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header><p><a href="/">Clint / cngodles</a></p></header>
+  <main>
+    <div class="inner">
+      <h1>I rebuilt my fossil desk in 3D, and my cat can wreck it</h1>
+      <p class="made">Fossil Desk, made in November 2026 with JavaScript, three.js, Blender and Python</p>
+        <figure class="hero">
+          <img src="cat-on-desk.webp" width="1128" height="634" alt="A tabby cat standing on a 3D desk, knocking over fossil tools" fetchpriority="high" decoding="async">
+        </figure>
+      <section>
+        <h2>Why This Desk</h2>
+        <p>My desk is full of curious things, and many of them are a challenge to model. I wanted to see how far modern AI could take each piece, especially when it could run Blender from the command line.</p>
+      </section>
+      <section>
+        <h2>The First Version</h2>
+        <p>On November 9, 2026, the desk was a set of boxes, cylinders and cones placed by eye from photos of the real one. The microscope got a proper Blender model the same day.</p>
+        <figure>
+          <img src="early-version.webp" width="1200" height="750" alt="Early version of the desk with simple shapes for lamps and boxes" loading="lazy" decoding="async">
+          <figcaption>An early version. The lamps are simple cones and the box art is plain lettering.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>Making the Models</h2>
+        <p>I didn't model these by hand. AI wrote Python scripts, and Blender ran them to make the objects. I compared the results with photos and measurements of the real desk. When something was wrong, we changed the script and ran it again.</p>
+        <ul>
+          <li>188 reference photos</li>
+          <li>98 Python scripts behind the models</li>
+          <li>146 3D models</li>
+          <li>11 days from first commit to last</li>
+        </ul>
+        <figure>
+          <img src="microscope.webp" width="714" height="1000" alt="Blender render of a white stereo microscope" loading="lazy" decoding="async">
+          <figcaption>The microscope, made in Blender by a script.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>The Fossils</h2>
+        <p>The fossils are always the hardest. They are dark and made of stone, with several challenging shapes and textures. Many took several tries, and I am still not fully satisfied with them.</p>
+        <figure>
+          <img src="amphiscapha.webp" width="1032" height="592" alt="A dark fossil with a coiled shell, shown as a photo and as a closely matching 3D model" loading="lazy" decoding="async">
+          <figcaption>Amphiscapha, specimen CG-0563. The real fossil is on the left and the model is on the right. From above, the two look close.</figcaption>
+        </figure>
+        <figure>
+          <img src="euphemites.webp" width="1200" height="528" alt="A coiled fossil shell in a detailed photo beside a smooth, rounded 3D model" loading="lazy" decoding="async">
+          <figcaption>Euphemites, specimen CG-0611, from the side. The coil that shows in the photo is missing from the model.</figcaption>
+        </figure>
+        <p>Newer AI models have come out since then, and I would like to try again.</p>
+      </section>
+      <section>
+        <h2>On the Meta Quest</h2>
+        <p>On November 10 I started porting the desk to Unity for the Meta Quest 3. I was able to walk around in real space and pick things up by squeezing the controllers. When I held them close to my face, I could see a lot of interesting detail in the models.</p>
+        <p>It taught me about the Quest app store, build times, libraries and how to connect the headset to my PC.</p>
+        <figure>
+          <video src="quest.mp4" poster="quest-poster.webp" width="960" height="540" controls muted loop playsinline preload="none" aria-label="Silent headset recording: walking up to the desk, switching on a lamp, opening drawers, putting a deck box away and spraying paint on the wall"></video>
+          <figcaption>Recorded in the headset, without sound. The lamp switches on, the drawers open and the spray paint works.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>Cat Mode</h2>
+        <p>Many cats have terrorized my desk, but Caesar has mostly left it alone. We love “cat mode” in this house, so I turned it into a game where he trashes my desk. You play as the cat and score points for knocking things over.</p>
+        <figure>
+          <img src="caesar.webp" width="990" height="660" alt="A tabby cat walking on the floor beside red drawers" loading="lazy" decoding="async">
+          <figcaption>Caesar in the game. The model is based on <a href="https://poly.pizza/m/1Ys07E47FNX">Arabian wildcat</a> by Poly by Google, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, modified.</figcaption>
+        </figure>
+      </section>
+      <section>
+        <h2>What I Learned</h2>
+        <p>This project helped me push my limits with AI, especially when I got the desk working on the Quest.</p>
+      </section>
+      <section>
+        <h2>Try It</h2>
+        <p>The desk is not public yet. A link will go here when it is.</p>
+      </section>
+      <p><a href="/">Back to all projects</a></p>
+    </div>
+  </main>
+  <footer>
+    <div class="inner">
+      © 2026 Clinton N. Godlesky |
+      <a href="https://fossil.15656.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Paleontology Writing</a></div>
+  </footer>
+</body>
+</html>
