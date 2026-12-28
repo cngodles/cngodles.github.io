@@ -10,6 +10,7 @@ Source for [cngodles.github.io](https://cngodles.github.io/), my personal homepa
 | Planets | [`/planets/`](https://cngodles.github.io/planets/index.html) | Relative size converter for building scale models |
 | Time Dilation | [`/time-dilation/`](https://cngodles.github.io/time-dilation/index.html) | Relativistic time dilation calculator |
 | Mars | [`/mars/`](https://cngodles.github.io/mars/index.html) | Mars, Phobos, and Deimos with to-scale orbits |
+| Ball Flip Calendar | [`/ball-flip-calendar/`](https://cngodles.github.io/ball-flip-calendar/) | 3D model of a vintage flip calendar, set to today's date |
 | Fossil Desk | [`/stories/fossil-desk/`](https://cngodles.github.io/stories/fossil-desk/) | Story of a fossil desk rebuilt in 3D |
 | Swingwing | [`/stories/swingwing/`](https://cngodles.github.io/stories/swingwing/) | Story of a LEGO ship and its building instructions |
 

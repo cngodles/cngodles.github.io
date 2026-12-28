@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ball flip calendar</title>
+<meta name="description" content="A 3D model of a vintage ball-shaped flip calendar, set to today's date. Turn it, look underneath and flip the cards.">
+<link rel="canonical" href="https://cngodles.github.io/ball-flip-calendar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ball flip calendar">
+<meta property="og:description" content="A 3D model of a vintage ball-shaped flip calendar, set to today's date. Turn it, look underneath and flip the cards.">
+<meta property="og:url" content="https://cngodles.github.io/ball-flip-calendar/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#D6AA52;
+  --ink:#22190C;
+  --ink-2:rgba(34,25,12,.76);
+  --chip:rgba(34,25,12,.09);
+  --chip-line:rgba(34,25,12,.30);
+  --solid:#22190C;
+  --solid-ink:#F4ECD8;
+  --focus:#123E6E;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#2E221A;
+    --ink:#F2EAD6;
+    --ink-2:rgba(242,234,214,.74);
+    --chip:rgba(242,234,214,.08);
+    --chip-line:rgba(242,234,214,.30);
+    --solid:#F2EAD6;
+    --solid-ink:#2A1F17;
+    --focus:#9CC6EC;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#2E221A;
+  --ink:#F2EAD6;
+  --ink-2:rgba(242,234,214,.74);
+  --chip:rgba(242,234,214,.08);
+  --chip-line:rgba(242,234,214,.30);
+  --solid:#F2EAD6;
+  --solid-ink:#2A1F17;
+  --focus:#9CC6EC;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  height:100%;margin:0;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:var(--bg);color:var(--ink);
+  font-family:Jost,"Century Gothic","Avenir Next",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.top{padding:20px 22px 0;flex:none}
+.top h1{
+  margin:0;font-weight:600;line-height:1.08;letter-spacing:-.012em;
+  font-size:clamp(1.6rem,6.2vw,2.3rem);
+}
+.top p{
+  margin:8px 0 0;max-width:36ch;line-height:1.4;
+  font-size:.98rem;color:var(--ink-2);
+}
+.stage{position:relative;flex:1 1 auto;min-height:150px}
+.stage canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  touch-action:none;cursor:grab;outline:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.stage canvas:active{cursor:grabbing}
+.stage canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-6px;border-radius:14px}
+.nogl{
+  position:absolute;inset:0;margin:auto;height:max-content;
+  max-width:30ch;padding:0 22px;text-align:center;line-height:1.45;
+}
+.controls{
+  flex:none;width:100%;max-width:480px;margin:0 auto;
+  padding:8px 22px 20px;display:grid;gap:10px;
+}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{
+  font:inherit;font-weight:500;font-size:1rem;color:var(--ink);
+  min-height:46px;padding:0 14px;border-radius:999px;
+  background:var(--chip);border:1px solid var(--chip-line);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease;
+}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.solid{
+  min-height:52px;font-size:1.05rem;
+  background:var(--solid);color:var(--solid-ink);border-color:var(--solid);
+}
+button[disabled]{opacity:.55;cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-height:520px){
+  .top{padding-top:12px}
+  .top p{display:none}
+  .controls{grid-template-columns:3fr 2fr;max-width:none;padding-bottom:12px}
+  button,button.solid{min-height:44px;font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ball flip calendar</h1>
+  <p>Modeled by eye from a video, so sizes are estimates. Drag to turn it, pinch to zoom.</p>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="view" tabindex="0" role="img" aria-label="3D model of a blue and cream ball-shaped flip calendar. Arrow keys turn it, plus and minus zoom."></canvas>
+  <p class="nogl" id="nogl" hidden>This browser couldn’t start 3D graphics, so the model can’t be drawn here. Opening the page in a current version of Safari or Chrome should fix it.</p>
+</main>
+
+<div class="controls">
+  <div class="views">
+    <button type="button" data-view="front">Front</button>
+    <button type="button" data-view="side">Side</button>
+    <button type="button" data-view="under">Underside</button>
+  </div>
+  <button type="button" class="solid" id="flip">Flip to next day</button>
+</div>
+<p class="sr" id="status" aria-live="polite"></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('view');
+  var stage = document.getElementById('stage');
+  var statusEl = document.getElementById('status');
+  var flipBtn = document.getElementById('flip');
+
+  function fail() {
+    canvas.hidden = true;
+    document.getElementById('nogl').hidden = false;
+    flipBtn.disabled = true;
+    var bs = document.querySelectorAll('[data-view]');
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+  }
+
+  if (typeof THREE === 'undefined') { fail(); return; }
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (e) { fail(); return; }
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.localClippingEnabled = true;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  var maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  function srgb(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+  function v3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function rad(d) { return d * Math.PI / 180; }
+
+  /* ---------- Lighting: a small procedural room, so the gloss has windows to reflect ---------- */
+
+  var envTarget = null;
+  function buildEnvironment() {
+    var css = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#D6AA52';
+    var tint = srgb(css);
+    var grey = new THREE.Color(0.32, 0.31, 0.30);
+    var wallColor = tint.clone().lerp(grey, 0.72);
+
+    var room = new THREE.Scene();
+    room.add(new THREE.Mesh(
+      new THREE.BoxGeometry(24, 14, 24),
+      new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: wallColor })
+    ));
+    function panel(w, h, pos, intensity, warmth) {
+      var m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+      m.color.setRGB(intensity, intensity * (1 - 0.06 * warmth), intensity * (1 - 0.18 * warmth));
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+      p.position.copy(pos);
+      p.lookAt(0, 0, 0);
+      room.add(p);
+    }
+    // a row of tall windows in front of the calendar, like the ones mirrored in the video
+    panel(1.5, 6.5, v3(-7.2, 2.6, 9.0), 10, 0);
+    panel(1.5, 6.5, v3(-4.4, 2.6, 10.4), 10, 0);
+    panel(1.5, 6.5, v3(-1.5, 2.6, 11.0), 10, 0);
+    // soft ceiling, warm side fill, cool rim from behind
+    panel(11, 11, v3(0, 6.9, 0), 1.9, 0.3);
+    panel(5, 5, v3(11.5, 1.5, -1), 2.6, 1);
+    panel(7, 3, v3(-3, 4.5, -11.5), 3.2, 0);
+
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var target = pmrem.fromScene(room, 0.03);
+    pmrem.dispose();
+    if (envTarget) envTarget.dispose();
+    envTarget = target;
+    scene.environment = target.texture;
+  }
+  buildEnvironment();
+
+  var key = new THREE.DirectionalLight(0xffffff, 0.85);
+  key.position.set(-2.5, 5, 4);
+  scene.add(key);
+
+  /* ---------- Materials ---------- */
+
+  var groundPlane = new THREE.Plane(v3(0, 1, 0), 0);
+
+  var blueMat = new THREE.MeshPhysicalMaterial({
+    color: srgb(0x6fa8dc), roughness: 0.3, metalness: 0,
+    clearcoat: 0.75, clearcoatRoughness: 0.14,
+    clippingPlanes: [groundPlane]
+  });
+  var creamMat = new THREE.MeshPhysicalMaterial({
+    color: srgb(0xefe9d4), roughness: 0.36, metalness: 0,
+    clearcoat: 0.45, clearcoatRoughness: 0.22, side: THREE.DoubleSide
+  });
+  var pinMat = new THREE.MeshPhysicalMaterial({
+    color: srgb(0xeadfb4), roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.3
+  });
+  var blackMat = new THREE.MeshStandardMaterial({ color: srgb(0x0b0b0c), roughness: 0.5, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.12 });
+  var brassMat = new THREE.MeshStandardMaterial({ color: srgb(0xa98a4a), roughness: 0.38, metalness: 0.85 });
+  var housingMat = new THREE.MeshStandardMaterial({ color: srgb(0xd9cfb6), roughness: 0.8, envMapIntensity: 0.55 });
+  var plateMat = new THREE.MeshStandardMaterial({ color: srgb(0x8fb6da), roughness: 0.62, side: THREE.DoubleSide });
+  var lensMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.03, metalness: 0,
+    transmission: 1, transparent: true, depthWrite: false, envMapIntensity: 1.15
+  });
+
+  /* ---------- Drawn textures: card numerals, month tile, base wheel, base plate ---------- */
+
+  var NUM_FONT = 'Arimo, "Helvetica Neue", Helvetica, Arial, sans-serif';
+  var CARD_W = 1.04, CARD_H = 0.43;           // one card; a full numeral spans two of them
+  var LW = 640, LH = Math.round(640 * (2 * CARD_H) / CARD_W);
+
+  function canvasTexture(size) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = maxAniso;
+    t.userData = {};
+    return t;
+  }
+  function roundRectPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function drawCard(tex, n) {
+    var c = tex.image, g = c.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.setTransform(c.width / LW, 0, 0, c.height / LH, 0, 0);
+    roundRectPath(g, 0, 0, LW, LH, 30);
+    g.fillStyle = '#ece3cd';
+    g.fill();
+    if (n !== null) {
+      var s = String(n);
+      g.font = '700 400px ' + NUM_FONT;
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+      var m = g.measureText(s);
+      var inkH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      var inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+      var k = Math.min(LH * 0.645 / inkH, LW * 0.8 / inkW);
+      g.save();
+      g.translate(LW / 2, LH / 2);
+      g.scale(k, k);
+      g.fillStyle = '#141312';
+      g.fillText(s, -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+                    (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+      g.restore();
+      g.fillStyle = 'rgba(20,16,10,.55)';        // the seam between the two cards
+      g.fillRect(0, LH / 2 - 1.6, LW, 3.2);
+    }
+    tex.userData.n = n;
+    tex.needsUpdate = true;
+  }
+  function drawTile(tex, n) {
+    var c = tex.image, g = c.getContext('2d'), S = c.width;
+    g.clearRect(0, 0, S, S);
+    g.fillStyle = '#0c0c0d';
+    g.fillRect(0, 0, S, S);
+    roundRectPath(g, S * 0.07, S * 0.07, S * 0.86, S * 0.86, S * 0.06);
+    g.lineWidth = S * 0.075;
+    g.strokeStyle = '#efeadb';
+    g.stroke();
+    g.fillStyle = '#efeadb';
+    g.font = '700 ' + Math.round(S * 0.6) + 'px ' + NUM_FONT;
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    var s = String(n), m = g.measureText(s);
+    var k = Math.min(1, S * 0.62 / m.width);
+    g.save();
+    g.translate(S / 2, S / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    g.scale(k, 1);
+    g.fillText(s, 0, 0);
+    g.restore();
+    tex.needsUpdate = true;
+  }
+  function drawWheel(tex, apex) {
+    var c = tex.image, g = c.getContext('2d'), S = c.width, R = S / 2, i;
+    g.clearRect(0, 0, S, S);
+    g.fillStyle = '#0a0a0a';
+    g.beginPath(); g.arc(R, R, R, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.13)';
+    g.lineWidth = 2;
+    for (i = 0; i < 150; i++) {                 // knurled grip
+      var a = i / 150 * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(R + Math.cos(a) * R * 0.2, R + Math.sin(a) * R * 0.2);
+      g.lineTo(R + Math.cos(a) * R * 0.67, R + Math.sin(a) * R * 0.67);
+      g.stroke();
+    }
+    g.fillStyle = '#ebe7da';                    // numbered band
+    g.beginPath();
+    g.arc(R, R, R * 0.955, 0, Math.PI * 2);
+    g.arc(R, R, R * 0.7, 0, Math.PI * 2, true);
+    g.fill();
+    g.strokeStyle = '#c9bc93';
+    g.lineWidth = 5;
+    g.setLineDash([5, 4]);
+    g.beginPath(); g.arc(R, R, R * 0.69, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#151413';
+    g.font = '700 ' + Math.round(R * 0.25) + 'px ' + NUM_FONT;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (i = 1; i <= 12; i++) {
+      g.save();
+      g.translate(R, R);
+      g.rotate((i - apex) * Math.PI / 6);
+      g.fillText(String(i), 0, -R * 0.82);
+      g.restore();
+    }
+    tex.needsUpdate = true;
+  }
+  function drawPlate(tex) {
+    var c = tex.image, g = c.getContext('2d'), S = c.width, i;
+    g.fillStyle = '#8fb6da';
+    g.fillRect(0, 0, S, S);
+    for (i = 0; i < 260; i++) {                 // a little age
+      g.fillStyle = 'rgba(60,70,80,' + (0.02 + Math.random() * 0.05) + ')';
+      g.beginPath();
+      g.arc(Math.random() * S, Math.random() * S, 0.6 + Math.random() * 1.8, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.font = '700 ' + Math.round(S * 0.062) + 'px ' + NUM_FONT;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    var y = S * (0.5 - 0.155 / 0.54);
+    g.fillStyle = 'rgba(255,255,255,.38)'; g.fillText('CHINA', S / 2 + 1.2, y + 1.2);
+    g.fillStyle = 'rgba(30,50,75,.45)';    g.fillText('CHINA', S / 2 - 0.8, y - 0.8);
+    g.fillStyle = '#86aed3';               g.fillText('CHINA', S / 2, y);
+    tex.needsUpdate = true;
+  }
+
+  var today = new Date();
+  var day = today.getDate(), month = today.getMonth() + 1;
+  var texCur = canvasTexture(512), texNext = canvasTexture(512), texBlank = canvasTexture(256);
+  var texTile = canvasTexture(128), texWheel = canvasTexture(512), texPlate = canvasTexture(512);
+  texPlate.repeat.set(1 / 0.54, 1 / 0.54);
+  texPlate.offset.set(0.5, 0.5);
+
+  function wheelApex(m) { return ((m + 5) % 12) + 1; }   // the base shows the number opposite the front
+  function drawAll() {
+    drawCard(texCur, day);
+    drawCard(texNext, texNext.userData.n === undefined ? day : texNext.userData.n);
+    drawCard(texBlank, null);
+    drawTile(texTile, month);
+    drawWheel(texWheel, wheelApex(month));
+    drawPlate(texPlate);
+    needsRender = true;
+  }
+
+  /* ---------- The calendar ---------- */
+
+  var TILT = rad(25);                // how far the face leans back when it rests on its base
+  var CUT = 0.907;                   // distance from centre to the flat base
+  var Z_BAND = 0.28, Z_LENS = 0.6;   // the cream bezel covers this slice of the sphere
+  var LENS_R = 0.772, LENS_H = 0.24;
+  var CARD_Z = 0.295;
+
+  var ball = new THREE.Group();
+  ball.rotation.x = -TILT;
+  ball.position.y = CUT;
+  scene.add(ball);
+
+  function add(parent, geo, mat) { var m = new THREE.Mesh(geo, mat); parent.add(m); return m; }
+
+  // blue shell: a sphere with its front removed; the flat base is cut by the clipping plane
+  (function () {
+    var t0 = Math.acos(Z_BAND);
+    var g = new THREE.SphereGeometry(1, 112, 72, 0, Math.PI * 2, t0, Math.PI - t0);
+    g.rotateX(Math.PI / 2);
+    add(ball, g, blueMat);
+  })();
+
+  // cream bezel: sits a hair proud of the shell and rolls over into the lens opening
+  (function () {
+    var RB = 1.014, pts = [], i, z, n = 28;
+    pts.push(new THREE.Vector2(0.952, Z_BAND + 0.004));
+    pts.push(new THREE.Vector2(0.968, Z_BAND));
+    for (i = 0; i <= n; i++) {
+      z = Z_BAND + 0.008 + (Z_LENS - Z_BAND - 0.008) * i / n;
+      pts.push(new THREE.Vector2(Math.sqrt(RB * RB - z * z), z));
+    }
+    pts.push(new THREE.Vector2(0.811, 0.618));
+    pts.push(new THREE.Vector2(0.799, 0.629));
+    pts.push(new THREE.Vector2(0.788, 0.630));
+    pts.push(new THREE.Vector2(0.780, 0.622));
+    pts.push(new THREE.Vector2(0.777, 0.596));
+    var g = new THREE.LatheGeometry(pts, 112);
+    g.rotateX(Math.PI / 2);
+    add(ball, g, creamMat);
+
+    var ring = new THREE.TorusGeometry(0.7765, 0.0065, 10, 112);
+    add(ball, ring, brassMat).position.z = 0.612;
+  })();
+
+  // clear domed lens
+  (function () {
+    var R = (LENS_R * LENS_R + LENS_H * LENS_H) / (2 * LENS_H);
+    var g = new THREE.SphereGeometry(R, 72, 24, 0, Math.PI * 2, 0, Math.asin(LENS_R / R));
+    g.rotateX(Math.PI / 2);
+    g.translate(0, 0, Z_LENS + LENS_H - R);
+    var lens = add(ball, g, lensMat);
+    lens.renderOrder = 5;
+  })();
+
+  // black well behind the lens
+  (function () {
+    var depth = Z_LENS - 0.02;
+    var wall = new THREE.CylinderGeometry(0.776, 0.776, depth, 72, 1, true);
+    wall.rotateX(Math.PI / 2);
+    add(ball, wall, blackMat).position.z = Z_LENS - depth / 2;
+    add(ball, new THREE.CircleGeometry(0.776, 72), blackMat).position.z = 0.02;
+  })();
+
+  // flip-card unit
+  var unit = new THREE.Group();
+  unit.position.set(0, 0, CARD_Z);
+  ball.add(unit);
+
+  function halfCard(top) {
+    var g = new THREE.PlaneGeometry(CARD_W, CARD_H);
+    g.translate(0, top ? CARD_H / 2 : -CARD_H / 2, 0);
+    var uv = g.attributes.uv;
+    for (var i = 0; i < uv.count; i++) uv.setY(i, top ? 0.5 + uv.getY(i) / 2 : uv.getY(i) / 2);
+    return g;
+  }
+  function cardMat(tex, shade) {
+    var m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, alphaTest: 0.5, envMapIntensity: 0.7 });
+    if (shade) m.color.setScalar(shade);
+    return m;
+  }
+  var geoTop = halfCard(true), geoBottom = halfCard(false);
+  var upper = add(unit, geoTop, cardMat(texCur));
+  var lower = add(unit, geoBottom, cardMat(texCur));
+  var pivot = new THREE.Group();
+  pivot.position.z = 0.004;
+  pivot.visible = false;
+  unit.add(pivot);
+  var flapFront = add(pivot, geoTop, cardMat(texCur));
+  var flapBack = add(pivot, geoBottom, cardMat(texNext));
+  flapBack.rotation.x = Math.PI;
+
+  (function () {
+    var shades = [0.93, 0.98, 0.9, 0.96], i, m;
+    for (i = 0; i < shades.length; i++) {       // the waiting cards peeking out below
+      m = add(unit, geoBottom, cardMat(texBlank, shades[i]));
+      m.position.set(0, -0.034 * (i + 1), -0.006 * (i + 1));
+    }
+    var house = add(unit, new THREE.BoxGeometry(CARD_W - 0.05, CARD_H * 2 - 0.05, 0.22), housingMat);
+    house.position.set(0, 0, -0.145);
+    var foot = add(unit, new THREE.BoxGeometry(CARD_W - 0.2, 0.2, 0.2), housingMat);
+    foot.position.set(0, -CARD_H - 0.02, -0.15);
+
+    var tile = add(unit, new THREE.PlaneGeometry(0.155, 0.145),
+      new THREE.MeshStandardMaterial({ map: texTile, roughness: 0.8, envMapIntensity: 0.6 }));
+    tile.position.set(0, -0.652, 0.001);
+    var block = add(unit, new THREE.BoxGeometry(0.17, 0.16, 0.06), blackMat);
+    block.position.set(0, -0.652, -0.031);
+  })();
+
+  // little cream pin on top, just behind the bezel
+  (function () {
+    var dir = v3(0, Math.sqrt(1 - 0.2 * 0.2), 0.2);
+    var pin = new THREE.Group();
+    add(pin, new THREE.CylinderGeometry(0.042, 0.044, 0.17, 28), pinMat);
+    var cap = add(pin, new THREE.SphereGeometry(0.042, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), pinMat);
+    cap.scale.y = 0.45;
+    cap.position.y = 0.085;
+    var collar = add(pin, new THREE.TorusGeometry(0.047, 0.006, 8, 28), blackMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = -0.031;
+    pin.position.copy(dir).multiplyScalar(1.03);
+    pin.quaternion.setFromUnitVectors(v3(0, 1, 0), dir);
+    ball.add(pin);
+  })();
+
+  // underside: flat recessed plate with the month thumbwheel showing through a slot
+  (function () {
+    var s = Math.sin(TILT), c = Math.cos(TILT);
+    var ax = v3(-1, 0, 0), ay = v3(0, s, -c), az = v3(0, -c, -s);
+    var base = new THREE.Group();
+    base.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, ay, az));
+    base.position.copy(az).multiplyScalar(CUT);
+    ball.add(base);
+
+    var RIM = Math.sqrt(1 - CUT * CUT), INNER = 0.27, STEP = 0.035;
+    add(base, new THREE.RingGeometry(INNER, RIM, 72), plateMat);
+    var wall = new THREE.CylinderGeometry(INNER, INNER, STEP, 72, 1, true);
+    wall.rotateX(Math.PI / 2);
+    add(base, wall, plateMat).position.z = -STEP / 2;
+
+    var shape = new THREE.Shape();
+    shape.absarc(0, 0, INNER, 0, Math.PI * 2, false);
+    var slot = new THREE.Path();
+    slot.moveTo(-0.17, -0.17);
+    slot.lineTo(0.17, -0.17);
+    slot.lineTo(0.215, -0.09);
+    slot.quadraticCurveTo(0, 0.17, -0.215, -0.09);
+    slot.lineTo(-0.17, -0.17);
+    shape.holes.push(slot);
+    var plate = add(base, new THREE.ShapeGeometry(shape, 48),
+      new THREE.MeshStandardMaterial({ map: texPlate, roughness: 0.62 }));
+    plate.position.z = -STEP;
+
+    var wheel = add(base, new THREE.CircleGeometry(0.31, 48, Math.PI / 6, Math.PI * 2 / 3),
+      new THREE.MeshStandardMaterial({ map: texWheel, roughness: 0.5 }));
+    wheel.position.set(0, -0.25, -STEP - 0.028);
+    add(base, new THREE.CircleGeometry(RIM, 48), blackMat).position.z = -STEP - 0.06;
+
+    // one screw nearest the face and two rusted rivets
+    var steel = new THREE.MeshStandardMaterial({ color: srgb(0x8b7a66), roughness: 0.55, metalness: 0.7 });
+    var rust = new THREE.MeshStandardMaterial({ color: srgb(0x7b4d2d), roughness: 0.9, metalness: 0.2 });
+    var slotMat = new THREE.MeshStandardMaterial({ color: srgb(0x2a1d14), roughness: 0.9 });
+    function fastener(angleDeg, r, mat, cross) {
+      var grp = new THREE.Group(), a = rad(angleDeg), ring = (INNER + RIM) / 2;
+      var head = new THREE.CylinderGeometry(r, r * 1.08, 0.012, 20);
+      head.rotateX(Math.PI / 2);
+      add(grp, head, mat).position.z = 0.006;
+      if (cross) {
+        add(grp, new THREE.BoxGeometry(r * 1.4, r * 0.24, 0.004), slotMat).position.z = 0.0125;
+        add(grp, new THREE.BoxGeometry(r * 0.24, r * 1.4, 0.004), slotMat).position.z = 0.0125;
+        grp.rotation.z = 0.5;
+      }
+      grp.position.set(Math.cos(a) * ring, Math.sin(a) * ring, 0);
+      base.add(grp);
+    }
+    fastener(-90, 0.03, steel, true);
+    fastener(32, 0.021, rust, false);
+    fastener(150, 0.031, rust, false);
+  })();
+
+  // soft contact shadow on the table
+  (function () {
+    var c = document.createElement('canvas');
+    c.width = c.height = 256;
+    var g = c.getContext('2d');
+    var grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grd.addColorStop(0, 'rgba(0,0,0,.55)');
+    grd.addColorStop(0.3, 'rgba(0,0,0,.42)');
+    grd.addColorStop(0.62, 'rgba(0,0,0,.12)');
+    grd.addColorStop(0.86, 'rgba(0,0,0,.02)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 256);
+    var geo = new THREE.PlaneGeometry(2.1, 2.1);
+    geo.rotateX(-Math.PI / 2);
+    var m = add(scene, geo, new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false
+    }));
+    m.position.set(0, 0.002, -0.05);
+    m.renderOrder = 1;
+  })();
+
+  /* ---------- Camera: drag to orbit, pinch or scroll to zoom ---------- */
+
+  var CENTER = v3(0, CUT + 0.02, 0.04);
+  var VIEWS = {
+    front: [0, rad(90 - 25)],
+    side:  [rad(78), rad(80)],
+    under: [Math.PI, rad(156)]
+  };
+  var az = rad(-24), pol = rad(70), dist = 6, fitDist = 0;
+  var tAz = az, tPol = pol, tDist = dist;
+  var needsRender = true;
+  var auto = !reduceMotion, autoT = 0, autoBase = az;
+
+  function computeFit() {
+    var half = rad(camera.fov / 2);
+    var halfH = Math.atan(Math.tan(half) * camera.aspect);
+    return 1.22 / Math.sin(Math.min(half, halfH));
+  }
+  function clampTargets() {
+    tPol = Math.max(0.1, Math.min(Math.PI - 0.1, tPol));
+    tDist = Math.max(fitDist * 0.5, Math.min(fitDist * 1.7, tDist));
+  }
+  function placeCamera() {
+    var sp = Math.sin(pol);
+    camera.position.set(
+      CENTER.x + dist * sp * Math.sin(az),
+      CENTER.y + dist * Math.cos(pol),
+      CENTER.z + dist * sp * Math.cos(az)
+    );
+    camera.lookAt(CENTER);
+  }
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    var old = fitDist;
+    fitDist = computeFit();
+    if (old) { tDist *= fitDist / old; dist *= fitDist / old; }
+    else { tDist = dist = fitDist; }
+    clampTargets();
+    needsRender = true;
+  }
+  function stopAuto() { auto = false; }
+  function goTo(name) {
+    var v = VIEWS[name];
+    var d = v[0] - tAz;
+    tAz += Math.atan2(Math.sin(d), Math.cos(d));
+    tPol = v[1];
+    tDist = fitDist;
+    stopAuto();
+  }
+
+  var pointers = {}, pinch = 0;
+  function pointerCount() { return Object.keys(pointers).length; }
+  function pinchSpan() {
+    var k = Object.keys(pointers), a = pointers[k[0]], b = pointers[k[1]];
+    return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pointerCount() === 2) pinch = pinchSpan();
+    stopAuto();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    var p = pointers[e.pointerId];
+    if (!p) return;
+    var dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    var n = pointerCount();
+    if (n === 1) {
+      tAz -= dx * 0.0085;
+      tPol -= dy * 0.0085;
+    } else if (n === 2) {
+      var span = pinchSpan();
+      tDist *= pinch / span;
+      pinch = span;
+    }
+    clampTargets();
+  });
+  function release(e) {
+    delete pointers[e.pointerId];
+    if (pointerCount() === 2) pinch = pinchSpan();
+  }
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    tDist *= Math.exp(e.deltaY * 0.0012);
+    clampTargets();
+    stopAuto();
+  }, { passive: false });
+  canvas.addEventListener('keydown', function (e) {
+    var step = 0.14, used = true;
+    if (e.key === 'ArrowLeft') tAz += step;
+    else if (e.key === 'ArrowRight') tAz -= step;
+    else if (e.key === 'ArrowUp') tPol += step;
+    else if (e.key === 'ArrowDown') tPol -= step;
+    else if (e.key === '+' || e.key === '=') tDist *= 0.9;
+    else if (e.key === '-' || e.key === '_') tDist *= 1.1;
+    else used = false;
+    if (used) { e.preventDefault(); clampTargets(); stopAuto(); }
+  });
+
+  var viewButtons = document.querySelectorAll('[data-view]');
+  for (var b = 0; b < viewButtons.length; b++) {
+    viewButtons[b].addEventListener('click', function () { goTo(this.getAttribute('data-view')); });
+  }
+
+  /* ---------- Flipping a card ---------- */
+
+  var flip = null;
+  function startFlip() {
+    if (flip) return;
+    var next = day % 31 + 1;
+    drawCard(texNext, next);
+    upper.material.map = texNext;        // waiting behind the falling card
+    lower.material.map = texCur;
+    flapFront.material.map = texCur;
+    flapBack.material.map = texNext;
+    pivot.rotation.x = 0;
+    pivot.visible = true;
+    flip = { t: 0, dur: reduceMotion ? 0.001 : 0.5, next: next };
+    if (pol > rad(100) || Math.abs(Math.atan2(Math.sin(az), Math.cos(az))) > rad(100)) goTo('front');
+    stopAuto();
+  }
+  function endFlip() {
+    lower.material.map = texNext;
+    pivot.visible = false;
+    var t = texCur; texCur = texNext; texNext = t;
+    day = flip.next;
+    if (day === 1) {
+      month = month % 12 + 1;
+      drawTile(texTile, month);
+      drawWheel(texWheel, wheelApex(month));
+    }
+    flip = null;
+    statusEl.textContent = 'Showing day ' + day + ', month ' + month + '.';
+  }
+  flipBtn.addEventListener('click', startFlip);
+
+  /* ---------- Frame loop: only draws when something moved ---------- */
+
+  var last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    var moving = false;
+
+    if (auto) {
+      autoT += dt;
+      tAz = autoBase + 0.5 * (1 - Math.cos(autoT * 0.55)) * rad(48);
+    }
+    var k = reduceMotion ? 1 : 1 - Math.exp(-dt * 10);
+    var dA = tAz - az, dP = tPol - pol, dD = tDist - dist;
+    if (Math.abs(dA) + Math.abs(dP) + Math.abs(dD) / dist > 2e-4) {
+      az += dA * k; pol += dP * k; dist += dD * k;
+      moving = true;
+    }
+    if (flip) {
+      flip.t += dt / flip.dur;
+      var u = Math.min(1, flip.t);
+      pivot.rotation.x = Math.PI * Math.pow(u, 2.3);   // falls under its own weight
+      if (u >= 1) endFlip();
+      moving = true;
+    }
+    if (moving || needsRender) {
+      placeCamera();
+      renderer.render(scene, camera);
+      needsRender = false;
+    }
+  }
+
+  /* ---------- Start ---------- */
+
+  drawAll();
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('700 100px Arimo').then(drawAll, function () {});
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
+  resize();
+
+  function retheme() { buildEnvironment(); needsRender = true; }
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', retheme);
+    else if (mq.addListener) mq.addListener(retheme);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
+  canvas.addEventListener('webglcontextrestored', function () { buildEnvironment(); drawAll(); });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
